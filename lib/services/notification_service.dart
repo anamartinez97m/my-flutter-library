@@ -302,6 +302,14 @@ class NotificationService {
 
   /// Request exact alarm permissions for Android 12+ (API 31+)
   /// This is required for scheduling notifications at exact times
+  Future<bool> _hasExactAlarmPermission() async {
+    try {
+      return (await Permission.scheduleExactAlarm.status).isGranted;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool> requestExactAlarmPermission() async {
     try {
       // Check if we're on Android 12+ where exact alarms need permission
@@ -571,14 +579,20 @@ class NotificationService {
   /// Reschedules reading reminders after reading activity (chrono, "read
   /// today", logged/edited sessions) or when the app comes back to the
   /// foreground. Safe to call from any platform; errors are only logged.
-  Future<void> refreshReadingReminders() async {
+  /// Pass [canRequestPermission] false when no activity is showing (e.g. from
+  /// the home widget), so the exact-alarm permission is only checked.
+  Future<void> refreshReadingReminders({
+    bool canRequestPermission = true,
+  }) async {
     if (kIsWeb ||
         (defaultTargetPlatform != TargetPlatform.android &&
             defaultTargetPlatform != TargetPlatform.iOS)) {
       return;
     }
     try {
-      await scheduleReadingReminders();
+      await scheduleReadingReminders(
+        canRequestPermission: canRequestPermission,
+      );
     } catch (e) {
       debugPrint('❌ Error refreshing reading reminders: $e');
     }
@@ -586,15 +600,15 @@ class NotificationService {
 
   /// Schedules daily reading reminder notifications.
   /// Returns the number of books for which reminders were scheduled (0 if disabled).
-  Future<int> scheduleReadingReminders() {
+  Future<int> scheduleReadingReminders({bool canRequestPermission = true}) {
     final run = _readingRemindersQueue
         .catchError((_) => 0)
-        .then((_) => _scheduleReadingReminders());
+        .then((_) => _scheduleReadingReminders(canRequestPermission));
     _readingRemindersQueue = run;
     return run;
   }
 
-  Future<int> _scheduleReadingReminders() async {
+  Future<int> _scheduleReadingReminders(bool canRequestPermission) async {
     if (!_initialized) await initialize();
 
     final prefs = await SharedPreferences.getInstance();
@@ -646,7 +660,10 @@ class NotificationService {
         readingReminderWindowDays,
       );
 
-      final hasExactAlarmPermission = await requestExactAlarmPermission();
+      final hasExactAlarmPermission =
+          canRequestPermission
+              ? await requestExactAlarmPermission()
+              : await _hasExactAlarmPermission();
       final scheduledIds = <String>[];
 
       for (final book in booksToRemind) {
