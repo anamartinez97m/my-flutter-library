@@ -44,7 +44,10 @@ class HomeWidgetService {
           await (await SharedPreferences.getInstance()).reload();
           timerChanges.value = null;
           timerChanges.value = call.arguments as int;
-          await NotificationService().refreshReadingReminders();
+          // The tap came from the home screen, so don't open permission UI.
+          await NotificationService().refreshReadingReminders(
+            canRequestPermission: false,
+          );
       }
     });
   }
