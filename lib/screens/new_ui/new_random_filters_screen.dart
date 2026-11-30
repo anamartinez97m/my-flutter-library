@@ -684,6 +684,14 @@ class _NewRandomFiltersScreenState extends State<NewRandomFiltersScreen> {
     return sorted.where((o) => (counts[o] ?? 0) > 0).take(limit).toList();
   }
 
+  /// Chips shown in a compact section: selected values that aren't among the
+  /// most-used ones come first, so a selection made via "See all" stays
+  /// visible.
+  List<String> _visibleOptions(List<String> popular, List<String> selected) => [
+    ...selected.where((s) => !popular.contains(s)),
+    ...popular,
+  ];
+
   /// Builds a compact filter section that only shows the most-used options
   /// (plus an "any"/clear chip) with a "See all (N)" link that opens the
   /// full [NewOptionSelectionScreen] picker. Used for filters that have
@@ -712,7 +720,7 @@ class _NewRandomFiltersScreenState extends State<NewRandomFiltersScreen> {
               selected: selected.isEmpty,
               onTap: () => onChanged([]),
             ),
-            ...popular.map(
+            ..._visibleOptions(popular, selected).map(
               (o) => _smallChip(
                 label: labelOf(o),
                 selected: selected.contains(o),
@@ -851,7 +859,7 @@ class _NewRandomFiltersScreenState extends State<NewRandomFiltersScreen> {
                 selected: selected.isEmpty,
                 onTap: () => update([], useAndLogic),
               ),
-              ...popular.map(
+              ..._visibleOptions(popular, selected).map(
                 (g) => _smallChip(
                   label: g,
                   selected: selected.contains(g),
