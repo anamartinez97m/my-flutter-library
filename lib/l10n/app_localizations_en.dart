@@ -4920,6 +4920,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widget_paused => 'Paused';
 
   @override
+  String get widget_previous_book => 'Previous book';
+
+  @override
+  String get widget_next_book => 'Next book';
+
+  @override
   String get widget_timer_channel => 'Reading timer';
 
   @override

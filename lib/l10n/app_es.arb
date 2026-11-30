@@ -2105,6 +2105,8 @@
   "widget_timer_running": "Ya hay un cronómetro en marcha para {title}",
   "widget_session_saved": "Sesión de lectura guardada: {duration}",
   "widget_paused": "En pausa",
+  "widget_previous_book": "Libro anterior",
+  "widget_next_book": "Libro siguiente",
   "widget_timer_channel": "Cronómetro de lectura",
   "widget_pages_progress": "p. {current} / {total}",
   "widget_pages_only": "p. {current}",

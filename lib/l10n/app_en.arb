@@ -2165,6 +2165,8 @@
   "widget_session_saved": "Reading session saved: {duration}",
   "@widget_session_saved": { "placeholders": { "duration": { "type": "String" } } },
   "widget_paused": "Paused",
+  "widget_previous_book": "Previous book",
+  "widget_next_book": "Next book",
   "widget_timer_channel": "Reading timer",
   "widget_pages_progress": "p. {current} / {total}",
   "@widget_pages_progress": { "placeholders": { "current": { "type": "int" }, "total": { "type": "int" } } },

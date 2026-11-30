@@ -38,6 +38,14 @@ class ReadingWidgetProvider : AppWidgetProvider() {
         when (intent.action) {
             ACTION_START, ACTION_PAUSE, ACTION_RESUME, ACTION_STOP ->
                 if (bookId >= 0) handleTimerAction(context, intent.action!!, bookId)
+            ACTION_PREV_BOOK, ACTION_NEXT_BOOK -> {
+                val appWidgetId = intent.getIntExtra(
+                    AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID,
+                )
+                if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+                WidgetStore(context).cycle(appWidgetId, if (intent.action == ACTION_NEXT_BOOK) 1 else -1)
+                render(context, AppWidgetManager.getInstance(context), appWidgetId)
+            }
             else -> super.onReceive(context, intent)
         }
     }
@@ -83,6 +91,8 @@ class ReadingWidgetProvider : AppWidgetProvider() {
         const val ACTION_PAUSE = "com.anamm.mylibrary.widget.PAUSE"
         const val ACTION_RESUME = "com.anamm.mylibrary.widget.RESUME"
         const val ACTION_STOP = "com.anamm.mylibrary.widget.STOP"
+        const val ACTION_PREV_BOOK = "com.anamm.mylibrary.widget.PREV_BOOK"
+        const val ACTION_NEXT_BOOK = "com.anamm.mylibrary.widget.NEXT_BOOK"
         const val ACTION_OPEN_BOOK = "com.anamm.mylibrary.widget.OPEN_BOOK"
         const val EXTRA_BOOK_ID = "book_id"
         private val ACTIONS = listOf(ACTION_START, ACTION_PAUSE, ACTION_RESUME, ACTION_STOP)
@@ -145,6 +155,7 @@ class ReadingWidgetProvider : AppWidgetProvider() {
             views.setTextColor(R.id.percent_text, colors.textMuted)
 
             val timer = ReadingTimer(context).state(book.id)
+            renderBookSwitcher(context, views, store, colors, appWidgetId, book.id, timer == null)
             if (timer == null) {
                 views.setViewVisibility(R.id.idle_row, View.VISIBLE)
                 views.setViewVisibility(R.id.timer_row, View.GONE)
@@ -177,6 +188,48 @@ class ReadingWidgetProvider : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.stop_button, actionIntent(context, ACTION_STOP, book.id))
             }
             manager.updateAppWidget(appWidgetId, views)
+        }
+
+        /**
+         * ‹ 1/3 › arrows to move between Started books. Hidden with fewer than
+         * two, and while the shown book has a timer session in progress.
+         */
+        private fun renderBookSwitcher(
+            context: Context, views: RemoteViews, store: WidgetStore, colors: WidgetColors,
+            appWidgetId: Int, bookId: Int, canSwitch: Boolean,
+        ) {
+            val started = store.startedBookIds()
+            val index = started.indexOf(bookId)
+            if (!canSwitch || started.size < 2 || index < 0) {
+                views.setViewVisibility(R.id.book_switcher, View.GONE)
+                return
+            }
+            views.setViewVisibility(R.id.book_switcher, View.VISIBLE)
+            views.setTextViewText(R.id.book_position, "${index + 1}/${started.size}")
+            views.setTextColor(R.id.book_position, colors.textMuted)
+            views.setInt(R.id.prev_book, "setColorFilter", colors.header)
+            views.setInt(R.id.next_book, "setColorFilter", colors.header)
+            views.setContentDescription(R.id.prev_book, store.string("previousBook"))
+            views.setContentDescription(R.id.next_book, store.string("nextBook"))
+            views.setOnClickPendingIntent(
+                R.id.prev_book, switchIntent(context, ACTION_PREV_BOOK, appWidgetId),
+            )
+            views.setOnClickPendingIntent(
+                R.id.next_book, switchIntent(context, ACTION_NEXT_BOOK, appWidgetId),
+            )
+        }
+
+        private fun switchIntent(context: Context, action: String, appWidgetId: Int): PendingIntent {
+            val intent = Intent(context, ReadingWidgetProvider::class.java)
+                .setAction(action)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            val offset = if (action == ACTION_NEXT_BOOK) 2 else 1
+            return PendingIntent.getBroadcast(
+                context,
+                -(appWidgetId * 2 + offset),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
         }
 
         /** Width left for the progress bar: widget width minus cover and paddings. */
