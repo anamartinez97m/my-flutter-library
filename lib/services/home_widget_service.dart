@@ -44,8 +44,36 @@ class HomeWidgetService {
           await (await SharedPreferences.getInstance()).reload();
           timerChanges.value = null;
           timerChanges.value = call.arguments as int;
+          // The tap came from the home screen, so don't open permission UI.
+          await NotificationService().refreshReadingReminders(
+            canRequestPermission: false,
+          );
       }
     });
+  }
+
+  /// Runs in a short-lived background engine after a widget timer action
+  /// while the app is closed: reschedules reading reminders, so today's
+  /// reminder is skipped once the widget recorded reading.
+  static Future<void> runBackgroundTasks() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    const channel = MethodChannel('com.anamm.mylibrary/home_widget_background');
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final l10n = lookupAppLocalizations(
+        Locale(prefs.getString('language_code') ?? 'en'),
+      );
+      NotificationService.setReadingReminderTitleBuilder(
+        l10n.have_you_read_today_book,
+      );
+      await NotificationService().refreshReadingReminders(
+        canRequestPermission: false,
+      );
+    } catch (e) {
+      debugPrint('Home widget background tasks failed: $e');
+    } finally {
+      await channel.invokeMethod('done');
+    }
   }
 
   /// Opens the book the app was launched for from the widget, if any.

@@ -79,7 +79,7 @@ class ReadingWidgetProvider : AppWidgetProvider() {
         }
         updateAll(context)
         TimerNotification.refresh(context)
-        WidgetBridge.notifyTimerChanged(bookId)
+        if (!WidgetBridge.notifyTimerChanged(bookId)) BackgroundTasks.run(context, goAsync())
     }
 
     private fun toast(context: Context, text: String) {
