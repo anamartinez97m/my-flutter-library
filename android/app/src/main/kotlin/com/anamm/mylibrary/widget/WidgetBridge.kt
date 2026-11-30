@@ -52,7 +52,10 @@ object WidgetBridge {
         return true
     }
 
-    fun notifyTimerChanged(bookId: Int) {
-        channel?.invokeMethod("timerChanged", bookId)
+    /** Tells the running app about a widget timer change; false when the app isn't running. */
+    fun notifyTimerChanged(bookId: Int): Boolean {
+        val ch = channel ?: return false
+        ch.invokeMethod("timerChanged", bookId)
+        return true
     }
 }

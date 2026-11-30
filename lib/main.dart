@@ -21,6 +21,11 @@ import 'package:myrandomlibrary/services/notification_service.dart';
 import 'package:myrandomlibrary/utils/date_formatter.dart';
 import 'package:provider/provider.dart';
 
+/// Entry point for the background engine started by the home widget.
+@pragma('vm:entry-point')
+Future<void> homeWidgetBackgroundMain() =>
+    HomeWidgetService.runBackgroundTasks();
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
