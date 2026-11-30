@@ -4974,6 +4974,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get widget_paused => 'En pausa';
 
   @override
+  String get widget_previous_book => 'Libro anterior';
+
+  @override
+  String get widget_next_book => 'Libro siguiente';
+
+  @override
   String get widget_timer_channel => 'Cronómetro de lectura';
 
   @override

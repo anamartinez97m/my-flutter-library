@@ -8730,6 +8730,18 @@ abstract class AppLocalizations {
   /// **'Paused'**
   String get widget_paused;
 
+  /// No description provided for @widget_previous_book.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous book'**
+  String get widget_previous_book;
+
+  /// No description provided for @widget_next_book.
+  ///
+  /// In en, this message translates to:
+  /// **'Next book'**
+  String get widget_next_book;
+
   /// No description provided for @widget_timer_channel.
   ///
   /// In en, this message translates to:

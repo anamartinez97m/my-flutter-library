@@ -190,6 +190,8 @@ class HomeWidgetService {
         'timerRunning': l10n.widget_timer_running('%s'),
         'sessionSaved': l10n.widget_session_saved('%s'),
         'paused': l10n.widget_paused,
+        'previousBook': l10n.widget_previous_book,
+        'nextBook': l10n.widget_next_book,
         'pause': l10n.pause,
         'resume': l10n.resume,
         'stop': l10n.stop,

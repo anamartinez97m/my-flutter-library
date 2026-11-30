@@ -94,6 +94,18 @@ class WidgetStore(context: Context) {
         return book(next)
     }
 
+    /**
+     * Moves the widget to the Started book [step] places away from the one it
+     * shows, wrapping around, and pins it there.
+     */
+    fun cycle(appWidgetId: Int, step: Int) {
+        val started = startedBookIds()
+        if (started.size < 2) return
+        val current = started.indexOf(resolveBook(appWidgetId)?.id ?: return)
+        val next = Math.floorMod(current + step, started.size)
+        pin(appWidgetId, started[next])
+    }
+
     fun colors(): WidgetColors {
         val theme = JSONObject(prefs.getString(KEY_THEME, "{}")!!)
         val mode = theme.optString("mode", "system")
@@ -161,6 +173,8 @@ class WidgetStore(context: Context) {
             "timerRunning" to "Timer already running for %s",
             "sessionSaved" to "Reading session saved: %s",
             "paused" to "Paused",
+            "previousBook" to "Previous book",
+            "nextBook" to "Next book",
             "pause" to "Pause",
             "resume" to "Resume",
             "stop" to "Stop",
