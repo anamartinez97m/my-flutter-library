@@ -169,6 +169,103 @@ class GoogleBooksService {
     return null;
   }
 
+  /// Description of another edition of [volumeId] with the same [title] and
+  /// [author] (and language, when [languageCode] is given).
+  ///
+  /// The API has no editions endpoint, so the IDs come from the "Other
+  /// editions" list on the volume's Google Books page.
+  Future<String?> fetchDescriptionFromOtherEditions(
+    String volumeId, {
+    required String? title,
+    String? author,
+    String? languageCode,
+  }) async {
+    if (title == null || title.trim().isEmpty) return null;
+    try {
+      await _throttleRequest();
+      final page = await http
+          .get(Uri.https('books.google.com', '/books', {'id': volumeId}))
+          .timeout(_timeout);
+      if (page.statusCode != 200) {
+        debugPrint('[GoogleBooks] Volume page error: ${page.statusCode}');
+        return null;
+      }
+      final editionIds = otherEditionIds(page.body, volumeId);
+      debugPrint(
+        '[GoogleBooks] Other editions of $volumeId: ${editionIds.join(', ')}',
+      );
+
+      for (final id in editionIds.take(_maxOtherEditions)) {
+        await _throttleRequest();
+        final response = await http
+            .get(
+              Uri.https('www.googleapis.com', '/books/v1/volumes/$id', {
+                if (googleBooksApiKey.isNotEmpty) 'key': googleBooksApiKey,
+              }),
+            )
+            .timeout(_timeout);
+        if (response.statusCode != 200) {
+          debugPrint('[GoogleBooks] API error: ${response.statusCode}');
+          continue;
+        }
+        final item = json.decode(response.body) as Map<String, dynamic>;
+        if (!_matches(item, title, author)) continue;
+        final volumeInfo = item['volumeInfo'] as Map<String, dynamic>? ?? {};
+        final volumeLanguage =
+            (volumeInfo['language'] as String?)?.split('-').first;
+        if (languageCode != null &&
+            volumeLanguage != null &&
+            volumeLanguage.toLowerCase() != languageCode) {
+          continue;
+        }
+        final description = plainDescription(
+          volumeInfo['description'] as String?,
+        );
+        if (description != null) {
+          debugPrint('[GoogleBooks] Description taken from edition $id');
+          return description;
+        }
+      }
+    } catch (e) {
+      debugPrint('[GoogleBooks] Error fetching other editions: $e');
+    }
+    return null;
+  }
+
+  static const _maxOtherEditions = 4;
+
+  /// Volume IDs in the "Other editions" list of a Google Books volume page.
+  @visibleForTesting
+  static List<String> otherEditionIds(String html, String volumeId) {
+    final ids = <String>{};
+    for (final match in RegExp(
+      r'books\?id=([\w-]+)[^"]*gbs_book_other_versions',
+    ).allMatches(html)) {
+      ids.add(match.group(1)!);
+    }
+    ids.remove(volumeId);
+    return ids.toList();
+  }
+
+  /// Volume descriptions fetched by ID are HTML; search results are not.
+  @visibleForTesting
+  static String? plainDescription(String? description) {
+    if (description == null) return null;
+    final text =
+        description
+            .replaceAll(RegExp(r'<br\s*/?>|</p>', caseSensitive: false), '\n')
+            .replaceAll(RegExp(r'<[^>]+>'), '')
+            .replaceAll('&nbsp;', ' ')
+            .replaceAll('&quot;', '"')
+            .replaceAll('&#39;', "'")
+            .replaceAll('&lt;', '<')
+            .replaceAll('&gt;', '>')
+            .replaceAll('&amp;', '&')
+            .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+            .trim();
+    return text.isEmpty ? null : text;
+  }
+
   /// Parse Google Books API response into BookMetadata
   BookMetadata _parseGoogleBooksResponse(Map<String, dynamic> bookData) {
     final volumeInfo = bookData['volumeInfo'] as Map<String, dynamic>? ?? {};
@@ -221,6 +318,7 @@ class GoogleBooksService {
       mediumCoverUrl: secureUrl(imageLinks?['medium'] as String?),
       largeCoverUrl: secureUrl(imageLinks?['large'] as String?),
       source: 'google_books',
+      googleVolumeId: bookData['id'] as String?,
       fetchedAt: DateTime.now(),
     );
   }
