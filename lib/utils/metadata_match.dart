@@ -70,6 +70,11 @@ class MetadataMatch {
         _tokens(mainTitle(candidateTitle)),
       );
 
+  /// Whether [candidateTitle], subtitle included, is [expected] word for
+  /// word ("Dune Messiah" is "Dune: Messiah").
+  static bool wholeTitleIs(String? expected, String? candidateTitle) =>
+      _sameSet(_tokens(expected), _tokens(candidateTitle));
+
   /// The [matches] whose whole title is [expected], else those whose main
   /// title is, else all of them ("Dune" is preferred over "Dune Messiah",
   /// and "Dune Messiah" over "Dune" when looking for "Dune: Messiah").
@@ -79,9 +84,7 @@ class MetadataMatch {
     String? Function(T match) titleOf,
   ) {
     final whole =
-        matches
-            .where((m) => _sameSet(_tokens(expected), _tokens(titleOf(m))))
-            .toList();
+        matches.where((m) => wholeTitleIs(expected, titleOf(m))).toList();
     if (whole.isNotEmpty) return whole;
     final exact =
         matches.where((m) => titleIsExact(expected, titleOf(m))).toList();
