@@ -277,10 +277,11 @@ class GoogleBooksService {
     String? languageCode,
   ) =>
       _matches(item, title, author) &&
-      MetadataMatch.titleIsExact(
-        title,
-        (item['volumeInfo'] as Map<String, dynamic>?)?['title'] as String?,
-      ) &&
+      (MetadataMatch.titleIsExact(
+            title,
+            (item['volumeInfo'] as Map<String, dynamic>?)?['title'] as String?,
+          ) ||
+          MetadataMatch.wholeTitleIs(title, _fullTitle(item))) &&
       _languageMatches(item, languageCode);
 
   Future<Map<String, dynamic>?> _fetchVolume(String id) async {

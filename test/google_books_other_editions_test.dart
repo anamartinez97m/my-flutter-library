@@ -208,4 +208,35 @@ void main() {
 
     expect(description, isNull);
   });
+
+  test(
+    'borrows from an edition that writes the title without a colon',
+    () async {
+      final client = MockClient((request) async {
+        if (request.url.host == 'books.google.com') {
+          return http.Response('', 200);
+        }
+        return http.Response(
+          jsonEncode({
+            'items': [
+              _volume('messiah', title: 'Dune Messiah', description: 'Paul'),
+            ],
+          }),
+          200,
+        );
+      });
+
+      final description = await http.runWithClient(
+        () => GoogleBooksService().fetchDescriptionFromOtherEditions(
+          'dune',
+          title: 'Dune: Messiah',
+          author: 'Megan Maxwell',
+          languageCode: 'es',
+        ),
+        () => client,
+      );
+
+      expect(description, 'Paul');
+    },
+  );
 }
