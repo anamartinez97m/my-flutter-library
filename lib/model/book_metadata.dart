@@ -16,6 +16,7 @@ class BookMetadata {
   final String? publisher;
   final String? language;
   final String? source; // 'google_books', 'open_library', 'merged'
+  final String? googleVolumeId;
   final DateTime? fetchedAt;
 
   BookMetadata({
@@ -34,6 +35,7 @@ class BookMetadata {
     this.publisher,
     this.language,
     this.source,
+    this.googleVolumeId,
     this.fetchedAt,
   });
 
@@ -74,6 +76,7 @@ class BookMetadata {
       publisher: json['publisher'] as String?,
       language: json['language'] as String?,
       source: json['source'] as String?,
+      googleVolumeId: json['googleVolumeId'] as String?,
       fetchedAt:
           json['fetchedAt'] != null
               ? DateTime.parse(json['fetchedAt'] as String)
@@ -99,6 +102,7 @@ class BookMetadata {
       'publisher': publisher,
       'language': language,
       'source': source,
+      'googleVolumeId': googleVolumeId,
       'fetchedAt': fetchedAt?.toIso8601String(),
     };
   }
@@ -120,6 +124,7 @@ class BookMetadata {
     String? publisher,
     String? language,
     String? source,
+    String? googleVolumeId,
     DateTime? fetchedAt,
   }) {
     return BookMetadata(
@@ -138,6 +143,7 @@ class BookMetadata {
       publisher: publisher ?? this.publisher,
       language: language ?? this.language,
       source: source ?? this.source,
+      googleVolumeId: googleVolumeId ?? this.googleVolumeId,
       fetchedAt: fetchedAt ?? this.fetchedAt,
     );
   }

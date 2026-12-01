@@ -95,7 +95,34 @@ class BookMetadataService {
     }
 
     // STEP 3: Merge results
-    final mergedMetadata = _mergeMetadata(googleMetadata, openLibraryMetadata);
+    var mergedMetadata = _mergeMetadata(googleMetadata, openLibraryMetadata);
+
+    // STEP 4: Google's search often skips the editions that have a
+    // description (e.g. the ebook), so look at the other editions Google
+    // Books lists for the volume it found.
+    final volumeId = googleMetadata?.googleVolumeId;
+    if (mergedMetadata != null &&
+        !mergedMetadata.hasDescription &&
+        volumeId != null) {
+      try {
+        final description = await _googleBooksService
+            .fetchDescriptionFromOtherEditions(
+              volumeId,
+              title: title ?? googleMetadata!.title,
+              author: author ?? googleMetadata!.authors?.firstOrNull,
+              languageCode:
+                  (language == null
+                      ? null
+                      : GoogleBooksService.languageCode(language)) ??
+                  googleMetadata!.language?.split('-').first,
+            );
+        if (description != null) {
+          mergedMetadata = mergedMetadata.copyWith(description: description);
+        }
+      } catch (e) {
+        debugPrint('[MetadataService] Other editions error: $e');
+      }
+    }
 
     if (mergedMetadata != null) {
       debugPrint(
@@ -202,6 +229,7 @@ class BookMetadataService {
           googleMetadata.largeCoverUrl ?? openLibraryMetadata.largeCoverUrl,
 
       source: 'merged',
+      googleVolumeId: googleMetadata.googleVolumeId,
       fetchedAt: DateTime.now(),
     );
   }
