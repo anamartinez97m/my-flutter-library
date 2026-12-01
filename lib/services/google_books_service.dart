@@ -173,7 +173,8 @@ class GoogleBooksService {
   /// [author] (and language, when [languageCode] is given).
   ///
   /// The API has no editions endpoint, so the IDs come from the "Other
-  /// editions" list on the volume's Google Books page.
+  /// editions" list on the Google Books page of [volumeId] and of the other
+  /// volumes a title + author search finds (not every page has the list).
   Future<String?> fetchDescriptionFromOtherEditions(
     String volumeId, {
     required String? title,
@@ -182,48 +183,56 @@ class GoogleBooksService {
   }) async {
     if (title == null || title.trim().isEmpty) return null;
     try {
-      await _throttleRequest();
-      final page = await http
-          .get(Uri.https('books.google.com', '/books', {'id': volumeId}))
-          .timeout(_timeout);
-      if (page.statusCode != 200) {
-        debugPrint('[GoogleBooks] Volume page error: ${page.statusCode}');
-        return null;
-      }
-      final editionIds = otherEditionIds(page.body, volumeId);
-      debugPrint(
-        '[GoogleBooks] Other editions of $volumeId: ${editionIds.join(', ')}',
-      );
-
-      for (final id in editionIds.take(_maxOtherEditions)) {
-        await _throttleRequest();
-        final response = await http
-            .get(
-              Uri.https('www.googleapis.com', '/books/v1/volumes/$id', {
-                if (googleBooksApiKey.isNotEmpty) 'key': googleBooksApiKey,
-              }),
-            )
-            .timeout(_timeout);
-        if (response.statusCode != 200) {
-          debugPrint('[GoogleBooks] API error: ${response.statusCode}');
-          continue;
-        }
-        final item = json.decode(response.body) as Map<String, dynamic>;
-        if (!_matches(item, title, author)) continue;
-        final volumeInfo = item['volumeInfo'] as Map<String, dynamic>? ?? {};
-        final volumeLanguage =
-            (volumeInfo['language'] as String?)?.split('-').first;
-        if (languageCode != null &&
-            volumeLanguage != null &&
-            volumeLanguage.toLowerCase() != languageCode) {
-          continue;
-        }
+      final sameBook = await _searchSameBook(title, author, languageCode);
+      for (final item in sameBook) {
         final description = plainDescription(
-          volumeInfo['description'] as String?,
+          (item['volumeInfo'] as Map<String, dynamic>?)?['description']
+              as String?,
         );
         if (description != null) {
-          debugPrint('[GoogleBooks] Description taken from edition $id');
+          debugPrint('[GoogleBooks] Description taken from ${item['id']}');
           return description;
+        }
+      }
+
+      final pages =
+          <String>{
+            volumeId,
+            ...sameBook.map((item) => item['id']).whereType<String>(),
+          }.take(_maxEditionPages).toList();
+      final checked = {...pages};
+      var fetched = 0;
+      for (final pageId in pages) {
+        await _throttleRequest();
+        final page = await http
+            .get(Uri.https('books.google.com', '/books', {'id': pageId}))
+            .timeout(_timeout);
+        if (page.statusCode != 200) {
+          debugPrint('[GoogleBooks] Volume page error: ${page.statusCode}');
+          continue;
+        }
+        final editionIds = otherEditionIds(page.body, pageId);
+        debugPrint(
+          '[GoogleBooks] Other editions of $pageId: ${editionIds.join(', ')}',
+        );
+
+        for (final id in editionIds) {
+          if (!checked.add(id)) continue;
+          if (fetched++ >= _maxOtherEditions) return null;
+          final item = await _fetchVolume(id);
+          if (item == null ||
+              !_matches(item, title, author) ||
+              !_languageMatches(item, languageCode)) {
+            continue;
+          }
+          final description = plainDescription(
+            (item['volumeInfo'] as Map<String, dynamic>?)?['description']
+                as String?,
+          );
+          if (description != null) {
+            debugPrint('[GoogleBooks] Description taken from edition $id');
+            return description;
+          }
         }
       }
     } catch (e) {
@@ -232,7 +241,62 @@ class GoogleBooksService {
     return null;
   }
 
+  static const _maxEditionPages = 3;
   static const _maxOtherEditions = 4;
+
+  /// Volumes matching [title] and [author] in a title + author search.
+  Future<List<Map<String, dynamic>>> _searchSameBook(
+    String title,
+    String? author,
+    String? languageCode,
+  ) async {
+    await _throttleRequest();
+    var query = 'intitle:${_sanitizeQuery(title)}';
+    if (author != null && author.trim().isNotEmpty) {
+      query += '+inauthor:${_sanitizeQuery(author)}';
+    }
+    var urlString = '$_baseUrl&q=$query&maxResults=10';
+    if (languageCode != null) urlString += '&langRestrict=$languageCode';
+    final response = await http.get(Uri.parse(urlString)).timeout(_timeout);
+    if (response.statusCode != 200) {
+      debugPrint('[GoogleBooks] API error: ${response.statusCode}');
+      return const [];
+    }
+    final data = json.decode(response.body) as Map<String, dynamic>;
+    return (data['items'] as List<dynamic>? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .where(
+          (item) =>
+              _matches(item, title, author) &&
+              _languageMatches(item, languageCode),
+        )
+        .toList();
+  }
+
+  Future<Map<String, dynamic>?> _fetchVolume(String id) async {
+    await _throttleRequest();
+    final response = await http
+        .get(
+          Uri.https('www.googleapis.com', '/books/v1/volumes/$id', {
+            if (googleBooksApiKey.isNotEmpty) 'key': googleBooksApiKey,
+          }),
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 200) {
+      debugPrint('[GoogleBooks] API error: ${response.statusCode}');
+      return null;
+    }
+    return json.decode(response.body) as Map<String, dynamic>;
+  }
+
+  bool _languageMatches(Map<String, dynamic> item, String? languageCode) {
+    final volumeInfo = item['volumeInfo'] as Map<String, dynamic>? ?? {};
+    final volumeLanguage =
+        (volumeInfo['language'] as String?)?.split('-').first;
+    return languageCode == null ||
+        volumeLanguage == null ||
+        volumeLanguage.toLowerCase() == languageCode;
+  }
 
   /// Volume IDs in the "Other editions" list of a Google Books volume page.
   @visibleForTesting

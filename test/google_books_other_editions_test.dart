@@ -110,6 +110,9 @@ void main() {
       if (url.host == 'books.google.com') {
         return http.Response(_volumePage, 200);
       }
+      if (url.path == '/books/v1/volumes') {
+        return http.Response('{"items": []}', 200);
+      }
       if (url.path.endsWith('/3PXGrQEACAAJ')) {
         return http.Response(
           jsonEncode(
@@ -137,5 +140,43 @@ void main() {
     );
 
     expect(description, isNull);
+  });
+
+  test('follows the other editions of the volumes the search finds', () async {
+    final client = MockClient((request) async {
+      final url = request.url;
+      if (url.host == 'books.google.com') {
+        // The edition that was found (2021) has no "Other editions" list.
+        final id = url.queryParameters['id'];
+        return http.Response(id == 'VEg7nwEACAAJ' ? _volumePage : '', 200);
+      }
+      if (url.path == '/books/v1/volumes') {
+        return http.Response(
+          jsonEncode({
+            'items': [_volume('v8qczgEACAAJ'), _volume('VEg7nwEACAAJ')],
+          }),
+          200,
+        );
+      }
+      if (url.path.endsWith('/nd6hAQAAQBAJ')) {
+        return http.Response(
+          jsonEncode(_volume('nd6hAQAAQBAJ', description: 'Björn es')),
+          200,
+        );
+      }
+      return http.Response(jsonEncode(_volume('3PXGrQEACAAJ')), 200);
+    });
+
+    final description = await http.runWithClient(
+      () => GoogleBooksService().fetchDescriptionFromOtherEditions(
+        'v8qczgEACAAJ',
+        title: 'Sorpréndeme',
+        author: 'Megan Maxwell',
+        languageCode: 'es',
+      ),
+      () => client,
+    );
+
+    expect(description, 'Björn es');
   });
 }
