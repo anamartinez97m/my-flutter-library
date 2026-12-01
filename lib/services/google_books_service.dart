@@ -221,8 +221,7 @@ class GoogleBooksService {
           if (fetched++ >= _maxOtherEditions) return null;
           final item = await _fetchVolume(id);
           if (item == null ||
-              !_matches(item, title, author) ||
-              !_languageMatches(item, languageCode)) {
+              !_isOtherEdition(item, title, author, languageCode)) {
             continue;
           }
           final description = plainDescription(
@@ -265,13 +264,24 @@ class GoogleBooksService {
     final data = json.decode(response.body) as Map<String, dynamic>;
     return (data['items'] as List<dynamic>? ?? const [])
         .whereType<Map<String, dynamic>>()
-        .where(
-          (item) =>
-              _matches(item, title, author) &&
-              _languageMatches(item, languageCode),
-        )
+        .where((item) => _isOtherEdition(item, title, author, languageCode))
         .toList();
   }
+
+  /// Whether [item] is another edition of the book, not a related title such
+  /// as a sequel, so its description can be borrowed.
+  bool _isOtherEdition(
+    Map<String, dynamic> item,
+    String title,
+    String? author,
+    String? languageCode,
+  ) =>
+      _matches(item, title, author) &&
+      MetadataMatch.titleIsExact(
+        title,
+        (item['volumeInfo'] as Map<String, dynamic>?)?['title'] as String?,
+      ) &&
+      _languageMatches(item, languageCode);
 
   Future<Map<String, dynamic>?> _fetchVolume(String id) async {
     await _throttleRequest();
