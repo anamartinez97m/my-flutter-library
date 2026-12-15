@@ -859,6 +859,13 @@ class YearSummaryCalculator {
     if (sagasTouchedInYear.isEmpty) return const [];
     final completed = <String>[];
 
+    final copiesByOriginalId = <int, List<Book>>{};
+    for (final b in books) {
+      if (!b.isPlaceholder && b.originalBookId != null) {
+        copiesByOriginalId.putIfAbsent(b.originalBookId!, () => []).add(b);
+      }
+    }
+
     for (final sagaName in sagasTouchedInYear) {
       final sagaBooks =
           books
@@ -872,30 +879,92 @@ class YearSummaryCalculator {
       if (sagaBooks.isEmpty) continue;
 
       int totalOwned = 0;
-      int totalRead = 0;
+      int readByEndOfYear = 0;
+      int readBeforeYear = 0;
+      int newlyFinishedInYear = 0;
       String? formatSaga;
+
       for (final b in sagaBooks) {
-        final weight =
-            (b.isBundle == true && (b.bundleCount ?? 0) > 0)
-                ? b.bundleCount!
-                : 1;
-        totalOwned += weight;
-        if ((b.readCount ?? 0) > 0 || b.statusValue?.toLowerCase() == 'yes') {
-          totalRead += weight;
-        }
         formatSaga ??= b.formatSagaValue;
+        final relatedBooks = <Book>[
+          b,
+          if (b.bookId != null) ...(copiesByOriginalId[b.bookId!] ?? const []),
+        ];
+
+        final isBundle = b.isBundle == true && (b.bundleCount ?? 0) > 0;
+        final slotCount = isBundle ? b.bundleCount! : 1;
+        totalOwned += slotCount;
+
+        for (int slot = 0; slot < slotCount; slot++) {
+          final earliestYear = _earliestFinishYearForSlot(
+            relatedBooks,
+            bundleIndex: isBundle ? slot : null,
+          );
+          if (earliestYear != null) {
+            if (earliestYear <= year) {
+              readByEndOfYear++;
+            }
+            if (earliestYear < year) {
+              readBeforeYear++;
+            } else if (earliestYear == year) {
+              newlyFinishedInYear++;
+            }
+          }
+        }
       }
 
       final expected =
           formatSaga != null ? formatSagaMapping[formatSaga] : null;
       final target = expected ?? totalOwned;
-      if (target > 0 && totalRead >= target) {
+      if (target > 0 &&
+          readByEndOfYear >= target &&
+          readBeforeYear < target &&
+          newlyFinishedInYear > 0) {
         completed.add(sagaName);
       }
     }
 
     completed.sort();
     return completed;
+  }
+
+  /// Returns the earliest completion year for a book (or bundle volume),
+  /// returning 0 if the book is marked read without any recorded finish date,
+  /// or null if never finished.
+  int? _earliestFinishYearForSlot(List<Book> relatedBooks, {int? bundleIndex}) {
+    int? earliestYear;
+    bool markedReadWithoutDate = false;
+
+    for (final copy in relatedBooks) {
+      final bId = copy.bookId;
+      final readDates =
+          bId != null ? (bookReadDates[bId] ?? const []) : const [];
+      for (final rd in readDates) {
+        if (bundleIndex != null &&
+            rd.bundleBookIndex != null &&
+            rd.bundleBookIndex != bundleIndex) {
+          continue;
+        }
+        final dt = tryParseDate(rd.dateFinished);
+        if (dt != null && (earliestYear == null || dt.year < earliestYear)) {
+          earliestYear = dt.year;
+        }
+      }
+
+      final finalDt = tryParseDate(copy.dateReadFinal);
+      if (finalDt != null &&
+          (earliestYear == null || finalDt.year < earliestYear)) {
+        earliestYear = finalDt.year;
+      }
+
+      if ((copy.readCount ?? 0) > 0 ||
+          copy.statusValue?.toLowerCase() == 'yes') {
+        markedReadWithoutDate = true;
+      }
+    }
+
+    if (earliestYear != null) return earliestYear;
+    return markedReadWithoutDate ? 0 : null;
   }
 
   int _computeDnfInYear() {
