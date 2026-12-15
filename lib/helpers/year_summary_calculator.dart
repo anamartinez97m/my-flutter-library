@@ -201,6 +201,7 @@ class _YearReadEntry {
   final int? pages;
   final int? publicationYear;
   final DateTime dateFinished;
+  final bool dateFinishedIsYearOnly;
   final int? daysToFinish;
   final bool isReread;
 
@@ -212,6 +213,7 @@ class _YearReadEntry {
     required this.pages,
     required this.publicationYear,
     required this.dateFinished,
+    this.dateFinishedIsYearOnly = false,
     required this.daysToFinish,
     required this.isReread,
   });
@@ -290,12 +292,19 @@ class YearSummaryCalculator {
     return sorted;
   }
 
-  static DateTime? tryParseDate(String? raw) {
+  static ({DateTime date, bool yearOnly})? tryParseDateInfo(String? raw) {
     if (raw == null) return null;
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return null;
+    if (RegExp(r'^\d{4}$').hasMatch(trimmed)) {
+      final y = int.tryParse(trimmed);
+      if (y != null && y > 1900) {
+        return (date: DateTime(y, 1, 1), yearOnly: true);
+      }
+      return null;
+    }
     try {
-      return DateTime.parse(trimmed);
+      return (date: DateTime.parse(trimmed), yearOnly: false);
     } catch (_) {
       if (trimmed.contains('/')) {
         final parts = trimmed.split('/');
@@ -304,13 +313,15 @@ class YearSummaryCalculator {
           final m = int.tryParse(parts[1]);
           final d = int.tryParse(parts[2]);
           if (y != null && m != null && d != null && y > 1900) {
-            return DateTime(y, m, d);
+            return (date: DateTime(y, m, d), yearOnly: false);
           }
         }
       }
       return null;
     }
   }
+
+  static DateTime? tryParseDate(String? raw) => tryParseDateInfo(raw)?.date;
 
   static double? computeMedian(List<num> values) {
     if (values.isEmpty) return null;
@@ -474,8 +485,10 @@ class YearSummaryCalculator {
     int clubBooksCount = 0;
 
     for (final e in entries) {
-      final m = e.dateFinished.month;
-      booksPerMonth[m] = (booksPerMonth[m] ?? 0) + 1;
+      if (!e.dateFinishedIsYearOnly) {
+        final m = e.dateFinished.month;
+        booksPerMonth[m] = (booksPerMonth[m] ?? 0) + 1;
+      }
 
       if (e.daysToFinish != null && e.daysToFinish! > 0) {
         daysValues.add(e.daysToFinish!);
@@ -508,7 +521,8 @@ class YearSummaryCalculator {
 
     final now = DateTime.now();
     final maxMonth = (year == now.year) ? now.month : 12;
-    if (booksRead > 0) {
+    final hasMonthlyData = booksPerMonth.values.any((c) => c > 0);
+    if (hasMonthlyData) {
       for (int m = 1; m <= maxMonth; m++) {
         final c = booksPerMonth[m] ?? 0;
         if (c > bestMonthCount) {
@@ -648,7 +662,8 @@ class YearSummaryCalculator {
         final seenBundleIndices = <int?>{};
         for (int i = 0; i < sorted.length; i++) {
           final rd = sorted[i];
-          final finished = tryParseDate(rd.dateFinished);
+          final finishedInfo = tryParseDateInfo(rd.dateFinished);
+          final finished = finishedInfo?.date;
           final isReread =
               seenBundleIndices.contains(rd.bundleBookIndex) ||
               (sorted.length == 1 &&
@@ -656,12 +671,15 @@ class YearSummaryCalculator {
                   (book.readCount ?? 0) > 1);
           seenBundleIndices.add(rd.bundleBookIndex);
 
-          if (finished == null || finished.year != year) continue;
+          if (finishedInfo == null || finished!.year != year) continue;
 
-          final started = tryParseDate(rd.dateStarted);
+          final startedInfo = tryParseDateInfo(rd.dateStarted);
           int? daysToFinish;
-          if (started != null && !finished.isBefore(started)) {
-            daysToFinish = finished.difference(started).inDays + 1;
+          if (!finishedInfo.yearOnly &&
+              startedInfo != null &&
+              !startedInfo.yearOnly &&
+              !finished.isBefore(startedInfo.date)) {
+            daysToFinish = finished.difference(startedInfo.date).inDays + 1;
           }
 
           entries.add(
@@ -670,6 +688,7 @@ class YearSummaryCalculator {
               metadataBook: metadataBook,
               bundleIndex: rd.bundleBookIndex,
               dateFinished: finished,
+              dateFinishedIsYearOnly: finishedInfo.yearOnly,
               daysToFinish: daysToFinish,
               isReread: isReread,
             ),
@@ -677,19 +696,24 @@ class YearSummaryCalculator {
         }
       } else {
         // Fallback to legacy dateReadFinal if no book_read_dates rows exist
-        final finished = tryParseDate(book.dateReadFinal);
-        if (finished != null && finished.year == year) {
-          final started = tryParseDate(book.dateReadInitial);
+        final finishedInfo = tryParseDateInfo(book.dateReadFinal);
+        if (finishedInfo != null && finishedInfo.date.year == year) {
+          final startedInfo = tryParseDateInfo(book.dateReadInitial);
           int? daysToFinish;
-          if (started != null && !finished.isBefore(started)) {
-            daysToFinish = finished.difference(started).inDays + 1;
+          if (!finishedInfo.yearOnly &&
+              startedInfo != null &&
+              !startedInfo.yearOnly &&
+              !finishedInfo.date.isBefore(startedInfo.date)) {
+            daysToFinish =
+                finishedInfo.date.difference(startedInfo.date).inDays + 1;
           }
           entries.add(
             _buildEntry(
               book: book,
               metadataBook: metadataBook,
               bundleIndex: null,
-              dateFinished: finished,
+              dateFinished: finishedInfo.date,
+              dateFinishedIsYearOnly: finishedInfo.yearOnly,
               daysToFinish: daysToFinish,
               isReread: (book.readCount ?? 0) > 1,
             ),
@@ -706,6 +730,7 @@ class YearSummaryCalculator {
     required Book metadataBook,
     required int? bundleIndex,
     required DateTime dateFinished,
+    bool dateFinishedIsYearOnly = false,
     required int? daysToFinish,
     required bool isReread,
   }) {
@@ -750,6 +775,7 @@ class YearSummaryCalculator {
       pages: pages,
       publicationYear: pubYear,
       dateFinished: dateFinished,
+      dateFinishedIsYearOnly: dateFinishedIsYearOnly,
       daysToFinish: daysToFinish,
       isReread: isReread,
     );
