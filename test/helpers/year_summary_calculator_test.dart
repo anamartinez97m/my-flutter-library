@@ -665,5 +665,83 @@ void main() {
         expect(find.text('E'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'YearSummaryScreen omits streak from headline and opens sheet when tapping a breakdown',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final book = _makeBook(
+          id: 10,
+          name: 'Project Hail Mary',
+          author: 'Andy Weir',
+          genre: 'Sci-Fi',
+          pages: 476,
+          language: 'English',
+          format: 'Hardcover',
+          rating: 5.0,
+          pubYear: 2021,
+        );
+        final readDates = {
+          10: [
+            ReadDate(
+              bookId: 10,
+              dateStarted: '2026-04-01',
+              dateFinished: '2026-04-03',
+            ),
+          ],
+        };
+        final sessions = {
+          10: [
+            ReadingSession(
+              bookId: 10,
+              startTime: DateTime(2026, 4, 1, 20, 0),
+              endTime: DateTime(2026, 4, 1, 21, 0),
+              durationSeconds: 3600,
+              isActive: false,
+            ),
+            ReadingSession(
+              bookId: 10,
+              startTime: DateTime(2026, 4, 2, 20, 0),
+              endTime: DateTime(2026, 4, 2, 21, 0),
+              durationSeconds: 3600,
+              isActive: false,
+            ),
+          ],
+        };
+
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: YearSummaryScreen(
+              initialYear: 2026,
+              books: [book],
+              bookReadDates: readDates,
+              bookSessions: sessions,
+              formatSagaMapping: const {},
+            ),
+          ),
+        );
+        await tester.pump();
+
+        // Reading Time headline shows only days read, not streak
+        expect(find.text('2 days read'), findsOneWidget);
+        expect(find.textContaining('2d streak'), findsNothing);
+        // Longest streak still appears in Pace & Habits
+        expect(find.text('Longest Streak: 2d'), findsOneWidget);
+
+        // Tapping a genre row opens the breakdown bottom sheet with matching books
+        await tester.tap(find.text('Sci-Fi'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Project Hail Mary'), findsWidgets);
+        expect(find.text('Andy Weir'), findsWidgets);
+      },
+    );
   });
 }
