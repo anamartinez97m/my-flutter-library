@@ -1124,10 +1124,21 @@ class YearSummaryCalculator {
     final counts = <String, int>{};
 
     for (final e in entries) {
-      final bId = e.metadataBook.bookId ?? e.book.bookId;
-      if (bId == null || !seenBookIds.add(bId)) continue;
-      final fields = ratingFieldsByBook[bId];
-      if (fields == null) continue;
+      final copyId = e.book.bookId;
+      final metaId = e.metadataBook.bookId;
+      List<BookRatingField>? fields;
+      int? sourceId;
+      if (copyId != null && (ratingFieldsByBook[copyId]?.isNotEmpty ?? false)) {
+        fields = ratingFieldsByBook[copyId];
+        sourceId = copyId;
+      } else if (metaId != null &&
+          (ratingFieldsByBook[metaId]?.isNotEmpty ?? false)) {
+        fields = ratingFieldsByBook[metaId];
+        sourceId = metaId;
+      }
+      if (sourceId == null || fields == null || !seenBookIds.add(sourceId)) {
+        continue;
+      }
       for (final f in fields) {
         if (f.ratingValue <= 0) continue;
         sums[f.fieldName] = (sums[f.fieldName] ?? 0) + f.ratingValue;
