@@ -13,7 +13,9 @@ import 'package:myrandomlibrary/screens/reading_activity_screen.dart';
 import 'package:myrandomlibrary/screens/reading_patterns_screen.dart';
 import 'package:myrandomlibrary/screens/sagas_series_screen.dart';
 import 'package:myrandomlibrary/screens/top_rankings_screen.dart';
+import 'package:myrandomlibrary/screens/year_summary_screen.dart';
 import 'package:myrandomlibrary/helpers/statistics_calculator.dart';
+import 'package:myrandomlibrary/helpers/year_summary_calculator.dart';
 
 import 'package:myrandomlibrary/widgets/statistics/quick_stats_row.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -483,6 +485,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     return _buildV2Scaffold(
       context,
+      books,
       stats,
       latestBookName,
       sections,
@@ -493,6 +496,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   Widget _buildV2Scaffold(
     BuildContext context,
+    List<Book> books,
     StatisticsData stats,
     String? latestBookName,
     List<_SectionDef> sections,
@@ -748,6 +752,20 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   ),
                 ),
               ),
+            const SizedBox(height: 16),
+
+            // Year Summary card (Option A)
+            _buildYearSummaryCard(
+              context,
+              books: books,
+              currentYear: currentYear,
+              l10n: l10n,
+              cardDeco: cardDeco,
+              kPrimary: kPrimary,
+              kSub: kSub,
+              kBadgeBg: kBadgeBg,
+              kBadgeBorder: kBadgeBorder,
+            ),
             const SizedBox(height: 24),
 
             // Quick Stats
@@ -788,6 +806,120 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildYearSummaryCard(
+    BuildContext context, {
+    required List<Book> books,
+    required int currentYear,
+    required AppLocalizations l10n,
+    required BoxDecoration Function({double radius}) cardDeco,
+    required Color kPrimary,
+    required Color kSub,
+    required Color kBadgeBg,
+    required Color kBadgeBorder,
+  }) {
+    final availableYears = YearSummaryCalculator.availableYears(
+      books,
+      _bookReadDates,
+    );
+    final summaryYear =
+        availableYears.contains(currentYear)
+            ? currentYear
+            : (availableYears.isNotEmpty ? availableYears.first : currentYear);
+    final preview = YearSummaryCalculator(
+      year: summaryYear,
+      books: books,
+      bookReadDates: _bookReadDates,
+      bookSessions: _bookSessions,
+      formatSagaMapping: _formatSagaMapping,
+    ).compute();
+
+    Widget chip(String text) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: kBadgeBg,
+        borderRadius: BorderRadius.circular(9999),
+        border: Border.all(color: kBadgeBorder),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: kPrimary,
+        ),
+      ),
+    );
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder:
+                (_) => YearSummaryScreen(
+                  initialYear: summaryYear,
+                  books: books,
+                  bookReadDates: _bookReadDates,
+                  bookSessions: _bookSessions,
+                  formatSagaMapping: _formatSagaMapping,
+                ),
+          ),
+        );
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: cardDeco(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.auto_awesome, color: kPrimary, size: 22),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.year_summary_card_title(summaryYear.toString()),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: kPrimary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Icon(Icons.arrow_forward_ios, size: 12, color: kSub),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.year_summary_card_subtitle,
+              style: TextStyle(fontSize: 13, color: kSub),
+            ),
+            if (!preview.isEmpty) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  chip(l10n.year_summary_books_chip(preview.booksRead)),
+                  if (preview.medianPages != null)
+                    chip(
+                      l10n.year_summary_med_pages_chip(
+                        preview.medianPages!.round().toString(),
+                      ),
+                    ),
+                  if (preview.topGenres.isNotEmpty)
+                    chip('${preview.topGenres.first.label} #1'),
+                ],
+              ),
+            ],
           ],
         ),
       ),
