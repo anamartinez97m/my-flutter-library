@@ -634,97 +634,120 @@ class YearSummaryCalculator {
   List<_YearReadEntry> _collectYearEntries(Map<int, Book> booksById) {
     final entries = <_YearReadEntry>[];
 
+    // Group non-placeholder books by canonical book (originalBookId ?? bookId)
+    // so reread detection works across linked copies / editions of the same book.
+    final groupsByCanonical = <int, List<Book>>{};
+    final ungroupedBooks = <Book>[];
     for (final book in books) {
       if (book.isPlaceholder) continue;
-      final metadataBook =
-          (book.originalBookId != null &&
-                  booksById.containsKey(book.originalBookId))
-              ? booksById[book.originalBookId!]!
-              : book;
+      final canonicalId = book.originalBookId ?? book.bookId;
+      if (canonicalId != null) {
+        groupsByCanonical.putIfAbsent(canonicalId, () => []).add(book);
+      } else {
+        ungroupedBooks.add(book);
+      }
+    }
 
-      final readDates =
-          book.bookId != null
-              ? (bookReadDates[book.bookId!] ?? [])
-              : <ReadDate>[];
+    final bookGroups = <List<Book>>[
+      ...groupsByCanonical.values,
+      for (final b in ungroupedBooks) [b],
+    ];
 
-      final recordedFinishKeys = <String>{};
-      final completedReadDates =
-          readDates
-              .where((rd) => tryParseDateInfo(rd.dateFinished) != null)
-              .toList();
-      if (completedReadDates.isNotEmpty) {
-        // Sort chronologically so we can detect rereads accurately
-        completedReadDates.sort((a, b) {
-          final da = tryParseDate(a.dateFinished) ?? DateTime(1900);
-          final db = tryParseDate(b.dateFinished) ?? DateTime(1900);
-          return da.compareTo(db);
-        });
+    for (final group in bookGroups) {
+      final groupEvents =
+          <
+            ({
+              Book book,
+              Book metadataBook,
+              int? bundleIndex,
+              ({DateTime date, bool yearOnly}) finishedInfo,
+              ({DateTime date, bool yearOnly})? startedInfo,
+            })
+          >[];
+      int maxReadCount = 0;
 
-        final seenBundleIndices = <int?>{};
-        for (int i = 0; i < completedReadDates.length; i++) {
-          final rd = completedReadDates[i];
-          final finishedInfo = tryParseDateInfo(rd.dateFinished)!;
-          final finished = finishedInfo.date;
+      for (final book in group) {
+        final metadataBook =
+            (book.originalBookId != null &&
+                    booksById.containsKey(book.originalBookId))
+                ? booksById[book.originalBookId!]!
+                : book;
+        final rc = book.readCount ?? 0;
+        if (rc > maxReadCount) maxReadCount = rc;
+
+        final readDates =
+            book.bookId != null
+                ? (bookReadDates[book.bookId!] ?? [])
+                : <ReadDate>[];
+
+        final recordedFinishKeys = <String>{};
+        for (final rd in readDates) {
+          final finishedInfo = tryParseDateInfo(rd.dateFinished);
+          if (finishedInfo == null) continue;
           if (rd.bundleBookIndex == null) {
             recordedFinishKeys.add(_finishDateKey(finishedInfo));
           }
-          final isReread =
-              seenBundleIndices.contains(rd.bundleBookIndex) ||
-              (completedReadDates.length == 1 &&
-                  rd.bundleBookIndex == null &&
-                  (book.readCount ?? 0) > 1);
-          seenBundleIndices.add(rd.bundleBookIndex);
-
-          if (finished.year != year) continue;
-
-          final startedInfo = tryParseDateInfo(rd.dateStarted);
-          int? daysToFinish;
-          if (!finishedInfo.yearOnly &&
-              startedInfo != null &&
-              !startedInfo.yearOnly &&
-              !finished.isBefore(startedInfo.date)) {
-            daysToFinish = finished.difference(startedInfo.date).inDays + 1;
-          }
-
-          entries.add(
-            _buildEntry(
-              book: book,
-              metadataBook: metadataBook,
-              bundleIndex: rd.bundleBookIndex,
-              dateFinished: finished,
-              dateFinishedIsYearOnly: finishedInfo.yearOnly,
-              daysToFinish: daysToFinish,
-              isReread: isReread,
-            ),
-          );
+          groupEvents.add((
+            book: book,
+            metadataBook: metadataBook,
+            bundleIndex: rd.bundleBookIndex,
+            finishedInfo: finishedInfo,
+            startedInfo: tryParseDateInfo(rd.dateStarted),
+          ));
         }
-      }
 
-      // Also check book.dateReadFinal (e.g. legacy reads or Mark as Read, which
-      // writes date_read_final on the book without inserting a book_read_dates row)
-      final bookFinalInfo = tryParseDateInfo(book.dateReadFinal);
-      if (bookFinalInfo != null &&
-          bookFinalInfo.date.year == year &&
-          !recordedFinishKeys.contains(_finishDateKey(bookFinalInfo))) {
-        final startedInfo = tryParseDateInfo(book.dateReadInitial);
-        int? daysToFinish;
-        if (!bookFinalInfo.yearOnly &&
-            startedInfo != null &&
-            !startedInfo.yearOnly &&
-            !bookFinalInfo.date.isBefore(startedInfo.date)) {
-          daysToFinish =
-              bookFinalInfo.date.difference(startedInfo.date).inDays + 1;
-        }
-        final hasPriorFinish = recordedFinishKeys.isNotEmpty;
-        entries.add(
-          _buildEntry(
+        // Also check book.dateReadFinal (e.g. legacy reads or Mark as Read, which
+        // writes date_read_final on the book without inserting a book_read_dates row)
+        final bookFinalInfo = tryParseDateInfo(book.dateReadFinal);
+        if (bookFinalInfo != null &&
+            !recordedFinishKeys.contains(_finishDateKey(bookFinalInfo))) {
+          groupEvents.add((
             book: book,
             metadataBook: metadataBook,
             bundleIndex: null,
-            dateFinished: bookFinalInfo.date,
-            dateFinishedIsYearOnly: bookFinalInfo.yearOnly,
+            finishedInfo: bookFinalInfo,
+            startedInfo: tryParseDateInfo(book.dateReadInitial),
+          ));
+        }
+      }
+
+      if (groupEvents.isEmpty) continue;
+
+      // Sort chronologically across all linked copies so rereads are detected
+      groupEvents.sort(
+        (a, b) => a.finishedInfo.date.compareTo(b.finishedInfo.date),
+      );
+
+      final seenBundleIndices = <int?>{};
+      for (final ev in groupEvents) {
+        final isReread =
+            seenBundleIndices.contains(ev.bundleIndex) ||
+            (groupEvents.length == 1 &&
+                ev.bundleIndex == null &&
+                maxReadCount > 1);
+        seenBundleIndices.add(ev.bundleIndex);
+
+        if (ev.finishedInfo.date.year != year) continue;
+
+        int? daysToFinish;
+        final startedInfo = ev.startedInfo;
+        if (!ev.finishedInfo.yearOnly &&
+            startedInfo != null &&
+            !startedInfo.yearOnly &&
+            !ev.finishedInfo.date.isBefore(startedInfo.date)) {
+          daysToFinish =
+              ev.finishedInfo.date.difference(startedInfo.date).inDays + 1;
+        }
+
+        entries.add(
+          _buildEntry(
+            book: ev.book,
+            metadataBook: ev.metadataBook,
+            bundleIndex: ev.bundleIndex,
+            dateFinished: ev.finishedInfo.date,
+            dateFinishedIsYearOnly: ev.finishedInfo.yearOnly,
             daysToFinish: daysToFinish,
-            isReread: hasPriorFinish || (book.readCount ?? 0) > 1,
+            isReread: isReread,
           ),
         );
       }
