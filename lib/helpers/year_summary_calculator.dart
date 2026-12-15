@@ -878,6 +878,11 @@ class YearSummaryCalculator {
               .toList();
       if (sagaBooks.isEmpty) continue;
 
+      final parentIdsWithChildren = <int>{
+        for (final b in sagaBooks)
+          if (b.bundleParentId != null) b.bundleParentId!,
+      };
+
       int totalOwned = 0;
       int readByEndOfYear = 0;
       int readBeforeYear = 0;
@@ -886,6 +891,9 @@ class YearSummaryCalculator {
 
       for (final b in sagaBooks) {
         formatSaga ??= b.formatSagaValue;
+        if (b.bookId != null && parentIdsWithChildren.contains(b.bookId!)) {
+          continue;
+        }
         final relatedBooks = <Book>[
           b,
           if (b.bookId != null) ...(copiesByOriginalId[b.bookId!] ?? const []),
