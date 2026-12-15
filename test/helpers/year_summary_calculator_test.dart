@@ -33,9 +33,15 @@ Book _makeBook({
   String? bundlePages,
   String? bundleAuthors,
   String? bundlePublicationYears,
+  int? originalBookId,
+  int? bundleParentId,
+  String? dateReadFinal,
 }) {
   return Book(
     bookId: id,
+    originalBookId: originalBookId,
+    bundleParentId: bundleParentId,
+    dateReadFinal: dateReadFinal,
     name: name,
     saga: saga,
     nSaga: null,
@@ -217,7 +223,8 @@ void main() {
       expect(data.formatCounts.first.label, 'Ebook');
       expect(data.seriesBooksCount, 1);
       expect(data.standaloneBooksCount, 2);
-      expect(data.sagasCompleted, contains('Stormlight Archive'));
+      // Stormlight Archive was already finished in 2025 and only reread in 2026
+      expect(data.sagasCompleted, isEmpty);
 
       // Pace & Habits
       expect(data.bestMonth, 10);
@@ -277,6 +284,183 @@ void main() {
       expect(data.shortestBook?.title, 'The Final Empire');
       expect(data.longestBook?.title, 'The Well of Ascension');
     });
+
+    test('supports year-only dates without fabricating monthly counts', () {
+      final b1 = _makeBook(id: 20, name: 'Dune', pages: 600);
+      final readDates = {
+        20: [ReadDate(bookId: 20, dateFinished: '2022')],
+      };
+
+      expect(YearSummaryCalculator.availableYears([b1], readDates), [2022]);
+      final data =
+          YearSummaryCalculator(
+            year: 2022,
+            books: [b1],
+            bookReadDates: readDates,
+            bookSessions: const {},
+          ).compute();
+
+      expect(data.booksRead, 1);
+      expect(data.totalPages, 600);
+      expect(data.booksPerMonth.values.every((c) => c == 0), isTrue);
+      expect(data.bestMonth, isNull);
+      expect(data.medianDaysToFinish, isNull);
+    });
+
+    test(
+      'includes Mark as Read dateReadFinal alongside existing read_dates rows',
+      () {
+        final b1 = _makeBook(
+          id: 21,
+          name: 'Foundation',
+          pages: 255,
+          dateReadFinal: '2026-04-10',
+          readCount: 2,
+        );
+        final readDates = {
+          21: [ReadDate(bookId: 21, dateFinished: '2023-05-01')],
+        };
+
+        expect(YearSummaryCalculator.availableYears([b1], readDates), [
+          2026,
+          2023,
+        ]);
+        final data =
+            YearSummaryCalculator(
+              year: 2026,
+              books: [b1],
+              bookReadDates: readDates,
+              bookSessions: const {},
+            ).compute();
+
+        expect(data.booksRead, 1);
+        expect(data.rereadsCount, 1);
+      },
+    );
+
+    test(
+      'ignores unfinished read attempts and detects rereads across linked copies',
+      () {
+        final original = _makeBook(
+          id: 30,
+          name: 'The Hobbit',
+          pages: 310,
+          rating: 4.0,
+          readCount: 1,
+        );
+        final edition = _makeBook(
+          id: 31,
+          originalBookId: 30,
+          name: 'The Hobbit (Illustrated)',
+          pages: 330,
+          rating: 5.0,
+          readCount: 1,
+        );
+        final readDates = {
+          30: [
+            ReadDate(bookId: 30, dateStarted: '2023-01-01', dateFinished: null),
+            ReadDate(
+              bookId: 30,
+              dateStarted: '2024-02-01',
+              dateFinished: '2024-02-10',
+            ),
+          ],
+          31: [
+            ReadDate(
+              bookId: 31,
+              dateStarted: '2026-05-01',
+              dateFinished: '2026-05-05',
+            ),
+          ],
+        };
+        final ratingFields = {
+          30: [
+            BookRatingField(bookId: 30, fieldName: 'Plot', ratingValue: 3.0),
+          ],
+          31: [
+            BookRatingField(bookId: 31, fieldName: 'Plot', ratingValue: 5.0),
+          ],
+        };
+
+        final data2024 =
+            YearSummaryCalculator(
+              year: 2024,
+              books: [original, edition],
+              bookReadDates: readDates,
+              bookSessions: const {},
+              ratingFieldsByBook: ratingFields,
+            ).compute();
+        // Unfinished attempt in 2023 must NOT mark 2024 completion as reread
+        expect(data2024.rereadsCount, 0);
+
+        final data2026 =
+            YearSummaryCalculator(
+              year: 2026,
+              books: [original, edition],
+              bookReadDates: readDates,
+              bookSessions: const {},
+              ratingFieldsByBook: ratingFields,
+            ).compute();
+        // Reading linked copy in 2026 after original in 2024 IS a reread
+        expect(data2026.rereadsCount, 1);
+        // Highlight points to the finished copy (31), not original (30)
+        expect(data2026.longestBook?.book.bookId, 31);
+        // Custom rating fields come from the finished copy (31 -> 5.0)
+        expect(data2026.ratingFieldAverages.first.average, 5.0);
+      },
+    );
+
+    test(
+      'computes historical saga completion by year and avoids bundle double-count',
+      () {
+        final parentBundle = _makeBook(
+          id: 40,
+          name: 'Trilogy Box',
+          saga: 'Mistborn',
+          isBundle: true,
+          bundleCount: 2,
+          readCount: 1,
+        );
+        final vol1 = _makeBook(
+          id: 41,
+          bundleParentId: 40,
+          name: 'Mistborn 1',
+          saga: 'Mistborn',
+          pages: 500,
+          readCount: 1,
+        );
+        final vol2 = _makeBook(
+          id: 42,
+          bundleParentId: 40,
+          name: 'Mistborn 2',
+          saga: 'Mistborn',
+          pages: 600,
+          readCount: 1,
+        );
+        final readDates = {
+          41: [ReadDate(bookId: 41, dateFinished: '2024-06-01')],
+          42: [ReadDate(bookId: 42, dateFinished: '2025-07-01')],
+        };
+
+        final data2024 =
+            YearSummaryCalculator(
+              year: 2024,
+              books: [parentBundle, vol1, vol2],
+              bookReadDates: readDates,
+              bookSessions: const {},
+            ).compute();
+        expect(data2024.sagasCompleted, isEmpty);
+
+        final data2025 =
+            YearSummaryCalculator(
+              year: 2025,
+              books: [parentBundle, vol1, vol2],
+              bookReadDates: readDates,
+              bookSessions: const {},
+            ).compute();
+        expect(data2025.sagasCompleted, ['Mistborn']);
+      },
+    );
 
     testWidgets(
       'renders YearSummaryScreen and YearSummaryShareCard without errors',
