@@ -34,8 +34,6 @@ class YearSummaryScreen extends StatefulWidget {
 }
 
 class _YearSummaryScreenState extends State<YearSummaryScreen> {
-  static const _kTertiary = Color(0xFFBC92A6);
-
   late int _selectedYear;
   late List<int> _availableYears;
 
@@ -181,6 +179,16 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
       context,
       MaterialPageRoute(builder: (_) => NewBookDetailScreen(book: book)),
     );
+  }
+
+  Book? _findWinnerBook(BookCompetition winner) {
+    for (final b in widget.books) {
+      if (b.bookId == winner.winnerBookId) return b;
+    }
+    for (final b in widget.books) {
+      if (b.bookId == winner.bookId) return b;
+    }
+    return null;
   }
 
   @override
@@ -354,9 +362,8 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
                           : '—',
                   sub:
                       summary.averagePages != null
-                          ? l10n.year_summary_avg_total_pages(
+                          ? l10n.year_summary_avg_pages(
                             numFmt.format(summary.averagePages!.round()),
-                            numFmt.format(summary.totalPages),
                           )
                           : '',
                 ),
@@ -418,44 +425,100 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
         // Book of the Year winner
         if (!_isLoadingExtras && summary.yearlyWinner != null) ...[
           const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: _cardDeco(),
-            child: Row(
-              children: [
-                Icon(Icons.emoji_events, color: V2Colors.rating, size: 24),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.best_book_of_year(summary.year.toString()),
-                        style: TextStyle(
-                          fontFamily: V2Typography.family,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: V2Colors.textSecondary,
+          Builder(
+            builder: (context) {
+              final winner = summary.yearlyWinner!;
+              final winnerBook = _findWinnerBook(winner);
+              final card = Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: _cardDeco(),
+                child: Row(
+                  children: [
+                    if (winnerBook != null) ...[
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: SizedBox(
+                          width: 40,
+                          height: 58,
+                          child: _buildCoverImage(
+                            winnerBook.coverUrl,
+                            winner.bookName,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        summary.yearlyWinner!.bookName,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: V2Typography.family,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: V2Colors.primary,
-                        ),
+                      const SizedBox(width: 12),
+                    ] else ...[
+                      Icon(
+                        Icons.emoji_events,
+                        color: V2Colors.rating,
+                        size: 24,
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              if (winnerBook != null) ...[
+                                Icon(
+                                  Icons.emoji_events,
+                                  color: V2Colors.rating,
+                                  size: 14,
+                                ),
+                                const SizedBox(width: 5),
+                              ],
+                              Expanded(
+                                child: Text(
+                                  l10n.best_book_of_year(
+                                    summary.year.toString(),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: V2Typography.family,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: V2Colors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            winner.bookName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: V2Typography.family,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: V2Colors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (winnerBook != null) ...[
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: V2Colors.textMuted,
                       ),
                     ],
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              );
+              if (winnerBook == null) return card;
+              return GestureDetector(
+                onTap: () => _openBookDetail(winnerBook),
+                child: card,
+              );
+            },
           ),
         ],
 
@@ -793,7 +856,7 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
                   child: LinearProgressIndicator(
                     value: seriesRatio,
                     minHeight: 8,
-                    backgroundColor: _kTertiary.withValues(alpha: 0.35),
+                    backgroundColor: V2Colors.secondary.withValues(alpha: 0.28),
                     valueColor: AlwaysStoppedAnimation(V2Colors.primary),
                   ),
                 ),
@@ -912,7 +975,9 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
                                         ? V2Colors.divider
                                         : (isPeak
                                             ? V2Colors.primary
-                                            : _kTertiary),
+                                            : V2Colors.secondary.withValues(
+                                              alpha: 0.55,
+                                            )),
                                 borderRadius: const BorderRadius.vertical(
                                   top: Radius.circular(4),
                                 ),
@@ -1140,58 +1205,67 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
               children: [
                 _buildCardSubheading(l10n.year_summary_highest_rated),
                 const SizedBox(height: 10),
-                SizedBox(
-                  height: 148,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: summary.highestRatedBooks.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 10),
-                    itemBuilder: (context, index) {
-                      final item = summary.highestRatedBooks[index];
-                      return GestureDetector(
-                        onTap: () => _openBookDetail(item.book),
-                        child: SizedBox(
-                          width: 76,
-                          child: Column(
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: SizedBox(
-                                  width: 76,
-                                  height: 112,
-                                  child: _buildCoverImage(
-                                    item.coverUrl,
-                                    item.title,
-                                  ),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (
+                        int index = 0;
+                        index < summary.highestRatedBooks.length;
+                        index++
+                      ) ...[
+                        if (index > 0) const SizedBox(width: 10),
+                        Builder(
+                          builder: (context) {
+                            final item = summary.highestRatedBooks[index];
+                            return GestureDetector(
+                              onTap: () => _openBookDetail(item.book),
+                              child: SizedBox(
+                                width: 76,
+                                child: Column(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: SizedBox(
+                                        width: 76,
+                                        height: 112,
+                                        child: _buildCoverImage(
+                                          item.coverUrl,
+                                          item.title,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    if (item.rating != null)
+                                      Text(
+                                        '${item.rating!.toStringAsFixed(1)} ★',
+                                        style: TextStyle(
+                                          fontFamily: V2Typography.family,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: V2Colors.rating,
+                                        ),
+                                      ),
+                                    Text(
+                                      item.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: V2Typography.family,
+                                        fontSize: 10.5,
+                                        color: V2Colors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              if (item.rating != null)
-                                Text(
-                                  '${item.rating!.toStringAsFixed(1)} ★',
-                                  style: TextStyle(
-                                    fontFamily: V2Typography.family,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: V2Colors.rating,
-                                  ),
-                                ),
-                              Text(
-                                item.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontFamily: V2Typography.family,
-                                  fontSize: 10.5,
-                                  color: V2Colors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
+                            );
+                          },
                         ),
-                      );
-                    },
+                      ],
+                    ],
                   ),
                 ),
               ],
@@ -1322,7 +1396,9 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
             final color =
                 idx == 0
                     ? V2Colors.primary
-                    : (idx == 1 ? V2Colors.secondary : _kTertiary);
+                    : (idx == 1
+                        ? V2Colors.secondary
+                        : V2Colors.secondary.withValues(alpha: 0.5));
             return Padding(
               padding: EdgeInsets.only(bottom: idx < items.length - 1 ? 8 : 0),
               child: Row(

@@ -208,20 +208,14 @@ class YearSummaryShareCard extends StatelessWidget {
       0,
       (a, b) => a > b ? a : b,
     );
-    const monthInitials = [
-      'J',
-      'F',
-      'M',
-      'A',
-      'M',
-      'J',
-      'J',
-      'A',
-      'S',
-      'O',
-      'N',
-      'D',
-    ];
+    final locale = Localizations.localeOf(context).toString();
+    final monthInitials = List.generate(
+      12,
+      (i) =>
+          DateFormat.MMM(
+            locale,
+          ).format(DateTime(2024, i + 1, 1)).substring(0, 1).toUpperCase(),
+    );
 
     final topCovers = summary.highestRatedBooks.take(4).toList();
 
@@ -293,69 +287,79 @@ class YearSummaryShareCard extends StatelessWidget {
           const SizedBox(height: 14),
 
           // 2x2 Headline Grid
-          Row(
-            children: [
-              Expanded(
-                child: _ShareStatTile(
-                  label: l10n.year_summary_books_read,
-                  value: _formatNumber(summary.booksRead),
-                  sub:
-                      '${_formatNumber(summary.totalPages)} ${l10n.pages.toLowerCase()}',
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _ShareStatTile(
+                    label: l10n.year_summary_books_read,
+                    value: _formatNumber(summary.booksRead),
+                    sub:
+                        '${_formatNumber(summary.totalPages)} ${l10n.pages.toLowerCase()}',
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _ShareStatTile(
-                  label: l10n.year_summary_median_pages,
-                  value:
-                      summary.medianPages != null
-                          ? numFmt.format(summary.medianPages!.round())
-                          : '—',
-                  sub:
-                      summary.averagePages != null
-                          ? 'Avg ${numFmt.format(summary.averagePages!.round())}'
-                          : '',
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _ShareStatTile(
+                    label: l10n.year_summary_median_pages,
+                    value:
+                        summary.medianPages != null
+                            ? numFmt.format(summary.medianPages!.round())
+                            : '—',
+                    sub:
+                        summary.averagePages != null
+                            ? l10n.year_summary_avg_pages(
+                              numFmt.format(summary.averagePages!.round()),
+                            )
+                            : '',
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _ShareStatTile(
-                  label: l10n.average_rating,
-                  value:
-                      summary.averageRating != null
-                          ? '${summary.averageRating!.toStringAsFixed(2)} ★'
-                          : '—',
-                  valueColor: V2Colors.rating,
-                  sub:
-                      summary.fiveStarCount > 0
-                          ? l10n.year_summary_five_star_count(
-                            summary.fiveStarCount,
-                          )
-                          : '',
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _ShareStatTile(
+                    label: l10n.average_rating,
+                    value:
+                        summary.averageRating != null
+                            ? '${summary.averageRating!.toStringAsFixed(2)} ★'
+                            : '—',
+                    valueColor: V2Colors.rating,
+                    sub:
+                        summary.fiveStarCount > 0
+                            ? l10n.year_summary_five_star_count(
+                              summary.fiveStarCount,
+                            )
+                            : '',
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _ShareStatTile(
-                  label: l10n.year_summary_reading_time,
-                  value:
-                      summary.totalReadingSeconds > 0
-                          ? _formatDuration(summary.totalReadingSeconds)
-                          : '${summary.daysReadCount}d',
-                  sub:
-                      summary.longestStreakDays > 0
-                          ? l10n.year_summary_days_streak(
-                            summary.daysReadCount,
-                            summary.longestStreakDays,
-                          )
-                          : l10n.year_summary_days_read(summary.daysReadCount),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _ShareStatTile(
+                    label: l10n.year_summary_reading_time,
+                    value:
+                        summary.totalReadingSeconds > 0
+                            ? _formatDuration(summary.totalReadingSeconds)
+                            : '${summary.daysReadCount}d',
+                    sub:
+                        summary.longestStreakDays > 0
+                            ? l10n.year_summary_days_streak(
+                              summary.daysReadCount,
+                              summary.longestStreakDays,
+                            )
+                            : l10n.year_summary_days_read(
+                              summary.daysReadCount,
+                            ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
 
           // Top Genres
@@ -391,7 +395,9 @@ class YearSummaryShareCard extends StatelessWidget {
                     final barColor =
                         idx == 0
                             ? primary
-                            : (idx == 1 ? secondary : const Color(0xFFBC92A6));
+                            : (idx == 1
+                                ? secondary
+                                : secondary.withValues(alpha: 0.5));
                     return Padding(
                       padding: EdgeInsets.only(bottom: idx < 2 ? 6 : 0),
                       child: Row(
@@ -515,7 +521,9 @@ class YearSummaryShareCard extends StatelessWidget {
                                             ? V2Colors.divider
                                             : (isPeak
                                                 ? primary
-                                                : const Color(0xFFBC92A6)),
+                                                : secondary.withValues(
+                                                  alpha: 0.55,
+                                                )),
                                     borderRadius: const BorderRadius.vertical(
                                       top: Radius.circular(3),
                                     ),
@@ -638,6 +646,7 @@ class _ShareStatTile extends StatelessWidget {
         border: Border.all(color: V2Colors.borderSoft),
       ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             label,

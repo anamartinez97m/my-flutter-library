@@ -5023,6 +5023,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get year_summary_median_pages => 'Mediana de páginas';
 
   @override
+  String year_summary_avg_pages(String avg) {
+    return 'Media $avg';
+  }
+
+  @override
   String year_summary_avg_total_pages(String avg, String total) {
     return 'Media $avg · $total total';
   }

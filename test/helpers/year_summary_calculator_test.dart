@@ -611,9 +611,12 @@ void main() {
         expect(find.text('Where Books Came From'), findsNothing);
         expect(find.text('Rating Criteria Averages'), findsNothing);
 
+        // Median Pages subtitle shows only Avg (does not repeat total pages)
+        expect(find.text('Avg 410'), findsOneWidget);
+
         // Bottom padding accounts for Android native nav bar (28 + 48 = 76)
         final scrollView = tester.widget<SingleChildScrollView>(
-          find.byType(SingleChildScrollView),
+          find.byType(SingleChildScrollView).first,
         );
         final padding = scrollView.padding! as EdgeInsets;
         expect(padding.bottom, 76);
@@ -635,6 +638,31 @@ void main() {
 
         // Publication Years Oldest & Newest cards have matching height
         expect(cardHeightFor('Oldest'), cardHeightFor('Newest'));
+
+        // Share card localizes month initials and Avg pages in Spanish
+        final summary =
+            YearSummaryCalculator(
+              year: 2026,
+              books: [shortTitleBook, longTitleBook],
+              bookReadDates: readDates,
+              bookSessions: const {},
+            ).compute();
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: YearSummaryShareCard(summary: summary),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(find.text('Media 410'), findsOneWidget);
+        expect(find.text('E'), findsOneWidget);
       },
     );
   });
