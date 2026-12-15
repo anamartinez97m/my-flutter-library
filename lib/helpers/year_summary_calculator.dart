@@ -648,30 +648,34 @@ class YearSummaryCalculator {
               : <ReadDate>[];
 
       final recordedFinishKeys = <String>{};
-      if (readDates.isNotEmpty) {
+      final completedReadDates =
+          readDates
+              .where((rd) => tryParseDateInfo(rd.dateFinished) != null)
+              .toList();
+      if (completedReadDates.isNotEmpty) {
         // Sort chronologically so we can detect rereads accurately
-        final sorted = List<ReadDate>.from(readDates)..sort((a, b) {
+        completedReadDates.sort((a, b) {
           final da = tryParseDate(a.dateFinished) ?? DateTime(1900);
           final db = tryParseDate(b.dateFinished) ?? DateTime(1900);
           return da.compareTo(db);
         });
 
         final seenBundleIndices = <int?>{};
-        for (int i = 0; i < sorted.length; i++) {
-          final rd = sorted[i];
-          final finishedInfo = tryParseDateInfo(rd.dateFinished);
-          final finished = finishedInfo?.date;
-          if (finishedInfo != null && rd.bundleBookIndex == null) {
+        for (int i = 0; i < completedReadDates.length; i++) {
+          final rd = completedReadDates[i];
+          final finishedInfo = tryParseDateInfo(rd.dateFinished)!;
+          final finished = finishedInfo.date;
+          if (rd.bundleBookIndex == null) {
             recordedFinishKeys.add(_finishDateKey(finishedInfo));
           }
           final isReread =
               seenBundleIndices.contains(rd.bundleBookIndex) ||
-              (sorted.length == 1 &&
+              (completedReadDates.length == 1 &&
                   rd.bundleBookIndex == null &&
                   (book.readCount ?? 0) > 1);
           seenBundleIndices.add(rd.bundleBookIndex);
 
-          if (finishedInfo == null || finished!.year != year) continue;
+          if (finished.year != year) continue;
 
           final startedInfo = tryParseDateInfo(rd.dateStarted);
           int? daysToFinish;
