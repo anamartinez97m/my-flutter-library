@@ -8799,6 +8799,12 @@ abstract class AppLocalizations {
   /// **'Median Pages'**
   String get year_summary_median_pages;
 
+  /// No description provided for @year_summary_avg_pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg {avg}'**
+  String year_summary_avg_pages(String avg);
+
   /// No description provided for @year_summary_avg_total_pages.
   ///
   /// In en, this message translates to:

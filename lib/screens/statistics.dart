@@ -763,8 +763,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               cardDeco: cardDeco,
               kPrimary: kPrimary,
               kSub: kSub,
-              kBadgeBg: kBadgeBg,
-              kBadgeBorder: kBadgeBorder,
             ),
             const SizedBox(height: 24),
 
@@ -820,8 +818,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     required BoxDecoration Function({double radius}) cardDeco,
     required Color kPrimary,
     required Color kSub,
-    required Color kBadgeBg,
-    required Color kBadgeBorder,
   }) {
     final availableYears = YearSummaryCalculator.availableYears(
       books,
@@ -831,30 +827,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         availableYears.contains(currentYear)
             ? currentYear
             : (availableYears.isNotEmpty ? availableYears.first : currentYear);
-    final preview = YearSummaryCalculator(
-      year: summaryYear,
-      books: books,
-      bookReadDates: _bookReadDates,
-      bookSessions: _bookSessions,
-      formatSagaMapping: _formatSagaMapping,
-    ).compute();
-
-    Widget chip(String text) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: kBadgeBg,
-        borderRadius: BorderRadius.circular(9999),
-        border: Border.all(color: kBadgeBorder),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w600,
-          color: kPrimary,
-        ),
-      ),
-    );
 
     return GestureDetector(
       onTap: () {
@@ -902,24 +874,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               l10n.year_summary_card_subtitle,
               style: TextStyle(fontSize: 13, color: kSub),
             ),
-            if (!preview.isEmpty) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  chip(l10n.year_summary_books_chip(preview.booksRead)),
-                  if (preview.medianPages != null)
-                    chip(
-                      l10n.year_summary_med_pages_chip(
-                        preview.medianPages!.round().toString(),
-                      ),
-                    ),
-                  if (preview.topGenres.isNotEmpty)
-                    chip('${preview.topGenres.first.label} #1'),
-                ],
-              ),
-            ],
           ],
         ),
       ),

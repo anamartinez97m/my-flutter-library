@@ -530,5 +530,218 @@ void main() {
         expect(find.text('2026 Reading Summary'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'YearSummaryScreen omits dropped sections, respects bottom viewPadding, and matches side-by-side card heights',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final shortTitleBook = _makeBook(
+          id: 1,
+          name: 'Dune',
+          author: 'Frank Herbert',
+          genre: 'Sci-Fi',
+          pages: 180,
+          language: 'English',
+          format: 'Hardcover',
+          editorial: 'Chilton Books',
+          place: 'Local Bookstore',
+          rating: 5.0,
+          pubYear: 1965,
+        );
+        final longTitleBook = _makeBook(
+          id: 2,
+          name:
+              'A Very Long Two-Line Book Title That Wraps Across Multiple Lines',
+          author: 'Author Name',
+          genre: 'Fantasy',
+          pages: 640,
+          language: 'Spanish',
+          format: 'Ebook',
+          editorial: 'Minotauro',
+          place: 'Library',
+          rating: 4.0,
+          pubYear: 2026,
+        );
+        final readDates = {
+          1: [
+            ReadDate(
+              bookId: 1,
+              dateStarted: '2026-01-01',
+              dateFinished: '2026-01-02',
+            ),
+          ],
+          2: [
+            ReadDate(
+              bookId: 2,
+              dateStarted: '2026-02-01',
+              dateFinished: '2026-02-20',
+            ),
+          ],
+        };
+
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(390, 844),
+              viewPadding: EdgeInsets.only(bottom: 48),
+            ),
+            child: MaterialApp(
+              key: UniqueKey(),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: YearSummaryScreen(
+                initialYear: 2026,
+                books: [shortTitleBook, longTitleBook],
+                bookReadDates: readDates,
+                bookSessions: const {},
+                formatSagaMapping: const {},
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        // Dropped sections should not appear
+        expect(find.text('Format × Language'), findsNothing);
+        expect(find.text('Top Editorials'), findsNothing);
+        expect(find.text('Where Books Came From'), findsNothing);
+        expect(find.text('Rating Criteria Averages'), findsNothing);
+
+        // Median Pages subtitle shows only Avg (does not repeat total pages)
+        expect(find.text('Avg 410'), findsOneWidget);
+
+        // Bottom padding accounts for Android native nav bar (28 + 48 = 76)
+        final scrollView = tester.widget<SingleChildScrollView>(
+          find.byType(SingleChildScrollView).first,
+        );
+        final padding = scrollView.padding! as EdgeInsets;
+        expect(padding.bottom, 76);
+
+        // Helper to find the card Container wrapping a given label
+        double cardHeightFor(String label) {
+          final containerFinder = find.ancestor(
+            of: find.text(label),
+            matching: find.byType(Container),
+          );
+          return tester.getSize(containerFinder.first).height;
+        }
+
+        // Median/Avg days Fastest & Slowest cards have matching height
+        expect(cardHeightFor('Fastest'), cardHeightFor('Slowest'));
+
+        // Shortest & Longest cards have matching height
+        expect(cardHeightFor('Shortest'), cardHeightFor('Longest'));
+
+        // Publication Years Oldest & Newest cards have matching height
+        expect(cardHeightFor('Oldest'), cardHeightFor('Newest'));
+
+        // Share card localizes month initials and Avg pages in Spanish
+        final summary =
+            YearSummaryCalculator(
+              year: 2026,
+              books: [shortTitleBook, longTitleBook],
+              bookReadDates: readDates,
+              bookSessions: const {},
+            ).compute();
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: YearSummaryShareCard(summary: summary),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(find.text('Media 410'), findsOneWidget);
+        expect(find.text('E'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'YearSummaryScreen omits streak from headline and opens sheet when tapping a breakdown',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final book = _makeBook(
+          id: 10,
+          name: 'Project Hail Mary',
+          author: 'Andy Weir',
+          genre: 'Sci-Fi',
+          pages: 476,
+          language: 'English',
+          format: 'Hardcover',
+          rating: 5.0,
+          pubYear: 2021,
+        );
+        final readDates = {
+          10: [
+            ReadDate(
+              bookId: 10,
+              dateStarted: '2026-04-01',
+              dateFinished: '2026-04-03',
+            ),
+          ],
+        };
+        final sessions = {
+          10: [
+            ReadingSession(
+              bookId: 10,
+              startTime: DateTime(2026, 4, 1, 20, 0),
+              endTime: DateTime(2026, 4, 1, 21, 0),
+              durationSeconds: 3600,
+              isActive: false,
+            ),
+            ReadingSession(
+              bookId: 10,
+              startTime: DateTime(2026, 4, 2, 20, 0),
+              endTime: DateTime(2026, 4, 2, 21, 0),
+              durationSeconds: 3600,
+              isActive: false,
+            ),
+          ],
+        };
+
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: YearSummaryScreen(
+              initialYear: 2026,
+              books: [book],
+              bookReadDates: readDates,
+              bookSessions: sessions,
+              formatSagaMapping: const {},
+            ),
+          ),
+        );
+        await tester.pump();
+
+        // Reading Time headline shows only days read, not streak
+        expect(find.text('2 days read'), findsOneWidget);
+        expect(find.textContaining('2d streak'), findsNothing);
+        // Longest streak still appears in Pace & Habits
+        expect(find.text('Longest Streak: 2d'), findsOneWidget);
+
+        // Tapping a genre row opens the breakdown bottom sheet with matching books
+        await tester.tap(find.text('Sci-Fi'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Project Hail Mary'), findsWidgets);
+        expect(find.text('Andy Weir'), findsWidgets);
+      },
+    );
   });
 }

@@ -2183,6 +2183,8 @@
   "@year_summary_card_title": { "placeholders": { "year": { "type": "String" } } },
   "year_summary_card_subtitle": "Genres, median pages, language, format & pace",
   "year_summary_median_pages": "Median Pages",
+  "year_summary_avg_pages": "Avg {avg}",
+  "@year_summary_avg_pages": { "placeholders": { "avg": { "type": "String" } } },
   "year_summary_avg_total_pages": "Avg {avg} · {total} total",
   "@year_summary_avg_total_pages": { "placeholders": { "avg": { "type": "String" }, "total": { "type": "String" } } },
   "year_summary_five_star_count": "{count} five-star",

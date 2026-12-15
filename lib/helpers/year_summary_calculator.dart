@@ -140,6 +140,14 @@ class YearSummaryData {
   final int newReleasesCount;
   final int backlistCount;
 
+  // Breakdown book lists for tappable drill-downs
+  final Map<String, List<BookHighlight>> booksByGenre;
+  final Map<String, List<BookHighlight>> booksByTrope;
+  final Map<String, List<BookHighlight>> booksByAuthor;
+  final Map<String, List<BookHighlight>> booksByLanguage;
+  final Map<String, List<BookHighlight>> booksByFormat;
+  final Map<int, List<BookHighlight>> booksByMonth;
+
   const YearSummaryData({
     required this.year,
     required this.booksRead,
@@ -188,6 +196,12 @@ class YearSummaryData {
     required this.newestPublicationBook,
     required this.newReleasesCount,
     required this.backlistCount,
+    this.booksByGenre = const {},
+    this.booksByTrope = const {},
+    this.booksByAuthor = const {},
+    this.booksByLanguage = const {},
+    this.booksByFormat = const {},
+    this.booksByMonth = const {},
   });
 
   bool get isEmpty => booksRead == 0;
@@ -410,20 +424,29 @@ class YearSummaryCalculator {
     final formatLangMap = <String, int>{};
     final editorialMap = <String, int>{};
     final placeMap = <String, int>{};
+    final booksByGenre = <String, List<BookHighlight>>{};
+    final booksByTrope = <String, List<BookHighlight>>{};
+    final booksByAuthor = <String, List<BookHighlight>>{};
+    final booksByLanguage = <String, List<BookHighlight>>{};
+    final booksByFormat = <String, List<BookHighlight>>{};
 
     int seriesBooksCount = 0;
     int standaloneBooksCount = 0;
     final sagasTouchedInYear = <String>{};
 
     for (final e in entries) {
+      final highlight = _toHighlight(e);
       for (final g in _splitCsv(e.genre)) {
         genreCounts[g] = (genreCounts[g] ?? 0) + 1;
+        booksByGenre.putIfAbsent(g, () => []).add(highlight);
       }
       for (final t in _splitCsv(e.trope)) {
         tropeCounts[t] = (tropeCounts[t] ?? 0) + 1;
+        booksByTrope.putIfAbsent(t, () => []).add(highlight);
       }
       for (final a in _splitCsv(e.author)) {
         authorCounts[a] = (authorCounts[a] ?? 0) + 1;
+        booksByAuthor.putIfAbsent(a, () => []).add(highlight);
         if (e.rating != null && e.rating! > 0) {
           authorRatingSums[a] = (authorRatingSums[a] ?? 0) + e.rating!;
           authorRatingCounts[a] = (authorRatingCounts[a] ?? 0) + 1;
@@ -431,9 +454,11 @@ class YearSummaryCalculator {
       }
       if (e.language != null) {
         languageMap[e.language!] = (languageMap[e.language!] ?? 0) + 1;
+        booksByLanguage.putIfAbsent(e.language!, () => []).add(highlight);
       }
       if (e.format != null) {
         formatMap[e.format!] = (formatMap[e.format!] ?? 0) + 1;
+        booksByFormat.putIfAbsent(e.format!, () => []).add(highlight);
       }
       if (e.format != null && e.language != null) {
         final key = '${e.format!} · ${e.language!}';
@@ -473,6 +498,9 @@ class YearSummaryCalculator {
 
     // 3. Pace & habits
     final booksPerMonth = <int, int>{for (int m = 1; m <= 12; m++) m: 0};
+    final booksByMonth = <int, List<BookHighlight>>{
+      for (int m = 1; m <= 12; m++) m: [],
+    };
     final daysValues = <int>[];
     BookHighlight? fastestBook;
     BookHighlight? slowestBook;
@@ -484,6 +512,7 @@ class YearSummaryCalculator {
       if (!e.dateFinishedIsYearOnly) {
         final m = e.dateFinished.month;
         booksPerMonth[m] = (booksPerMonth[m] ?? 0) + 1;
+        booksByMonth[m]!.add(_toHighlight(e));
       }
 
       if (e.daysToFinish != null && e.daysToFinish! > 0) {
@@ -628,6 +657,12 @@ class YearSummaryCalculator {
       newestPublicationBook: newestPublicationBook,
       newReleasesCount: newReleasesCount,
       backlistCount: backlistCount,
+      booksByGenre: booksByGenre,
+      booksByTrope: booksByTrope,
+      booksByAuthor: booksByAuthor,
+      booksByLanguage: booksByLanguage,
+      booksByFormat: booksByFormat,
+      booksByMonth: booksByMonth,
     );
   }
 

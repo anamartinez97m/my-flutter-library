@@ -2117,6 +2117,7 @@
   "year_summary_card_title": "Resumen de {year}",
   "year_summary_card_subtitle": "Géneros, mediana de páginas, idioma, formato y ritmo",
   "year_summary_median_pages": "Mediana de páginas",
+  "year_summary_avg_pages": "Media {avg}",
   "year_summary_avg_total_pages": "Media {avg} · {total} total",
   "year_summary_five_star_count": "{count} de 5 estrellas",
   "year_summary_reading_time": "Tiempo leyendo",
