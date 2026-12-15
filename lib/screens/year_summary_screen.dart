@@ -6,11 +6,9 @@ import 'package:myrandomlibrary/helpers/year_summary_calculator.dart';
 import 'package:myrandomlibrary/l10n/app_localizations.dart';
 import 'package:myrandomlibrary/model/book.dart';
 import 'package:myrandomlibrary/model/book_competition.dart';
-import 'package:myrandomlibrary/model/book_rating_field.dart';
 import 'package:myrandomlibrary/model/read_date.dart';
 import 'package:myrandomlibrary/model/reading_session.dart';
 import 'package:myrandomlibrary/repositories/book_competition_repository.dart';
-import 'package:myrandomlibrary/repositories/book_rating_field_repository.dart';
 import 'package:myrandomlibrary/repositories/year_challenge_repository.dart';
 import 'package:myrandomlibrary/screens/new_ui/new_book_detail.dart';
 import 'package:myrandomlibrary/screens/year_summary_share_screen.dart';
@@ -42,7 +40,6 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
   late List<int> _availableYears;
 
   Set<int> _clubBookIds = {};
-  Map<int, List<BookRatingField>> _ratingFieldsByBook = {};
   final Map<int, BookCompetition?> _winnerByYear = {};
   final Map<int, Map<String, dynamic>?> _challengeByYear = {};
   bool _isLoadingExtras = true;
@@ -80,21 +77,6 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
                   .map((r) => r['book_id'] as int?)
                   .whereType<int>()
                   .toSet();
-        } catch (_) {}
-      }
-
-      if (_ratingFieldsByBook.isEmpty) {
-        try {
-          final ratingRepo = BookRatingFieldRepository(db);
-          final map = <int, List<BookRatingField>>{};
-          final rows = await db.query('book_rating_fields');
-          for (final row in rows) {
-            final field = BookRatingField.fromMap(row);
-            map.putIfAbsent(field.bookId, () => []).add(field);
-          }
-          // Keep repo reference valid
-          assert(ratingRepo.db == db);
-          _ratingFieldsByBook = map;
         } catch (_) {}
       }
 
@@ -148,7 +130,6 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
       bookSessions: widget.bookSessions,
       formatSagaMapping: widget.formatSagaMapping,
       clubBookIds: _clubBookIds,
-      ratingFieldsByBook: _ratingFieldsByBook,
       yearlyWinner: _winnerByYear[_selectedYear],
       challengeProgress: _challengeByYear[_selectedYear],
     ).compute();
@@ -250,7 +231,12 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
+        padding: EdgeInsets.fromLTRB(
+          18,
+          16,
+          18,
+          28 + MediaQuery.of(context).viewPadding.bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -344,81 +330,89 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _buildBentoTile(
-                icon: Icons.menu_book_rounded,
-                label: l10n.year_summary_books_read,
-                value: numFmt.format(summary.booksRead),
-                sub:
-                    '${numFmt.format(summary.totalPages)} ${l10n.pages.toLowerCase()}',
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _buildBentoTile(
+                  icon: Icons.menu_book_rounded,
+                  label: l10n.year_summary_books_read,
+                  value: numFmt.format(summary.booksRead),
+                  sub:
+                      '${numFmt.format(summary.totalPages)} ${l10n.pages.toLowerCase()}',
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildBentoTile(
-                icon: Icons.straighten_rounded,
-                label: l10n.year_summary_median_pages,
-                value:
-                    summary.medianPages != null
-                        ? numFmt.format(summary.medianPages!.round())
-                        : '—',
-                sub:
-                    summary.averagePages != null
-                        ? l10n.year_summary_avg_total_pages(
-                          numFmt.format(summary.averagePages!.round()),
-                          numFmt.format(summary.totalPages),
-                        )
-                        : '',
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildBentoTile(
+                  icon: Icons.straighten_rounded,
+                  label: l10n.year_summary_median_pages,
+                  value:
+                      summary.medianPages != null
+                          ? numFmt.format(summary.medianPages!.round())
+                          : '—',
+                  sub:
+                      summary.averagePages != null
+                          ? l10n.year_summary_avg_total_pages(
+                            numFmt.format(summary.averagePages!.round()),
+                            numFmt.format(summary.totalPages),
+                          )
+                          : '',
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _buildBentoTile(
-                icon: Icons.star_rounded,
-                iconColor: V2Colors.rating,
-                label: l10n.average_rating,
-                value:
-                    summary.averageRating != null
-                        ? '${summary.averageRating!.toStringAsFixed(2)} ★'
-                        : '—',
-                valueColor: V2Colors.rating,
-                sub:
-                    summary.fiveStarCount > 0
-                        ? l10n.year_summary_five_star_count(
-                          summary.fiveStarCount,
-                        )
-                        : '',
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _buildBentoTile(
+                  icon: Icons.star_rounded,
+                  iconColor: V2Colors.rating,
+                  label: l10n.average_rating,
+                  value:
+                      summary.averageRating != null
+                          ? '${summary.averageRating!.toStringAsFixed(2)} ★'
+                          : '—',
+                  valueColor: V2Colors.rating,
+                  sub:
+                      summary.fiveStarCount > 0
+                          ? l10n.year_summary_five_star_count(
+                            summary.fiveStarCount,
+                          )
+                          : '',
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildBentoTile(
-                icon: Icons.schedule_rounded,
-                label: l10n.year_summary_reading_time,
-                value:
-                    summary.totalReadingSeconds > 0
-                        ? _formatDuration(summary.totalReadingSeconds)
-                        : (summary.daysReadCount > 0
-                            ? '${summary.daysReadCount}d'
-                            : '—'),
-                sub:
-                    summary.longestStreakDays > 0
-                        ? l10n.year_summary_days_streak(
-                          summary.daysReadCount,
-                          summary.longestStreakDays,
-                        )
-                        : (summary.daysReadCount > 0
-                            ? l10n.year_summary_days_read(summary.daysReadCount)
-                            : ''),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildBentoTile(
+                  icon: Icons.schedule_rounded,
+                  label: l10n.year_summary_reading_time,
+                  value:
+                      summary.totalReadingSeconds > 0
+                          ? _formatDuration(summary.totalReadingSeconds)
+                          : (summary.daysReadCount > 0
+                              ? '${summary.daysReadCount}d'
+                              : '—'),
+                  sub:
+                      summary.longestStreakDays > 0
+                          ? l10n.year_summary_days_streak(
+                            summary.daysReadCount,
+                            summary.longestStreakDays,
+                          )
+                          : (summary.daysReadCount > 0
+                              ? l10n.year_summary_days_read(
+                                summary.daysReadCount,
+                              )
+                              : ''),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
 
         // Book of the Year winner
@@ -529,6 +523,7 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       decoration: _cardDeco(radius: 14),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(icon, size: 22, color: iconColor ?? V2Colors.primary),
           const SizedBox(height: 6),
@@ -752,41 +747,6 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
           ),
           const SizedBox(height: 12),
         ],
-        if (summary.formatByLanguageCounts.isNotEmpty) ...[
-          _buildChipListCard(
-            title: l10n.year_summary_format_language,
-            chips:
-                summary.formatByLanguageCounts
-                    .take(6)
-                    .map((x) => '${x.label} (${x.count})')
-                    .toList(),
-          ),
-          const SizedBox(height: 12),
-        ],
-
-        // Editorials & Places
-        if (summary.editorialCounts.isNotEmpty) ...[
-          _buildChipListCard(
-            title: l10n.year_summary_editorials,
-            chips:
-                summary.editorialCounts
-                    .take(6)
-                    .map((x) => '${x.label} (${x.count})')
-                    .toList(),
-          ),
-          const SizedBox(height: 12),
-        ],
-        if (summary.placeCounts.isNotEmpty) ...[
-          _buildChipListCard(
-            title: l10n.year_summary_places,
-            chips:
-                summary.placeCounts
-                    .take(6)
-                    .map((x) => '${x.label} (${x.count})')
-                    .toList(),
-          ),
-          const SizedBox(height: 12),
-        ],
 
         // Series vs Standalone + Completed Sagas
         if (seriesTotal > 0)
@@ -802,22 +762,32 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      '${l10n.series}: ${summary.seriesBooksCount} (${(seriesRatio * 100).round()}%)',
-                      style: TextStyle(
-                        fontFamily: V2Typography.family,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: V2Colors.primary,
+                    Flexible(
+                      child: Text(
+                        '${l10n.series}: ${summary.seriesBooksCount} (${(seriesRatio * 100).round()}%)',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: V2Typography.family,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: V2Colors.primary,
+                        ),
                       ),
                     ),
-                    Text(
-                      '${l10n.standalone}: ${summary.standaloneBooksCount} (${((1 - seriesRatio) * 100).round()}%)',
-                      style: TextStyle(
-                        fontFamily: V2Typography.family,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: V2Colors.textSecondary,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        '${l10n.standalone}: ${summary.standaloneBooksCount} (${((1 - seriesRatio) * 100).round()}%)',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.right,
+                        style: TextStyle(
+                          fontFamily: V2Typography.family,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: V2Colors.textSecondary,
+                        ),
                       ),
                     ),
                   ],
@@ -1006,38 +976,43 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
                 if (summary.fastestBook != null ||
                     summary.slowestBook != null) ...[
                   const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      if (summary.fastestBook != null)
-                        Expanded(
-                          child: _buildCompactExtreme(
-                            label: l10n.year_summary_fastest,
-                            title: summary.fastestBook!.title,
-                            metric: l10n.year_summary_days_short(
-                              summary.fastestBook!.daysToFinish ?? 0,
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (summary.fastestBook != null)
+                          Expanded(
+                            child: _buildCompactExtreme(
+                              label: l10n.year_summary_fastest,
+                              title: summary.fastestBook!.title,
+                              metric: l10n.year_summary_days_short(
+                                summary.fastestBook!.daysToFinish ?? 0,
+                              ),
+                              onTap:
+                                  () => _openBookDetail(
+                                    summary.fastestBook!.book,
+                                  ),
                             ),
-                            onTap:
-                                () =>
-                                    _openBookDetail(summary.fastestBook!.book),
                           ),
-                        ),
-                      if (summary.fastestBook != null &&
-                          summary.slowestBook != null)
-                        const SizedBox(width: 10),
-                      if (summary.slowestBook != null)
-                        Expanded(
-                          child: _buildCompactExtreme(
-                            label: l10n.year_summary_slowest,
-                            title: summary.slowestBook!.title,
-                            metric: l10n.year_summary_days_short(
-                              summary.slowestBook!.daysToFinish ?? 0,
+                        if (summary.fastestBook != null &&
+                            summary.slowestBook != null)
+                          const SizedBox(width: 10),
+                        if (summary.slowestBook != null)
+                          Expanded(
+                            child: _buildCompactExtreme(
+                              label: l10n.year_summary_slowest,
+                              title: summary.slowestBook!.title,
+                              metric: l10n.year_summary_days_short(
+                                summary.slowestBook!.daysToFinish ?? 0,
+                              ),
+                              onTap:
+                                  () => _openBookDetail(
+                                    summary.slowestBook!.book,
+                                  ),
                             ),
-                            onTap:
-                                () =>
-                                    _openBookDetail(summary.slowestBook!.book),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ],
@@ -1127,31 +1102,34 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
 
         // Shortest & Longest
         if (summary.shortestBook != null || summary.longestBook != null) ...[
-          Row(
-            children: [
-              if (summary.shortestBook != null)
-                Expanded(
-                  child: _buildHighlightBookCard(
-                    label: l10n.year_summary_shortest,
-                    highlight: summary.shortestBook!,
-                    metric: l10n.year_summary_pages_short(
-                      summary.shortestBook!.pages ?? 0,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (summary.shortestBook != null)
+                  Expanded(
+                    child: _buildHighlightBookCard(
+                      label: l10n.year_summary_shortest,
+                      highlight: summary.shortestBook!,
+                      metric: l10n.year_summary_pages_short(
+                        summary.shortestBook!.pages ?? 0,
+                      ),
                     ),
                   ),
-                ),
-              if (summary.shortestBook != null && summary.longestBook != null)
-                const SizedBox(width: 12),
-              if (summary.longestBook != null)
-                Expanded(
-                  child: _buildHighlightBookCard(
-                    label: l10n.year_summary_longest,
-                    highlight: summary.longestBook!,
-                    metric: l10n.year_summary_pages_short(
-                      summary.longestBook!.pages ?? 0,
+                if (summary.shortestBook != null && summary.longestBook != null)
+                  const SizedBox(width: 12),
+                if (summary.longestBook != null)
+                  Expanded(
+                    child: _buildHighlightBookCard(
+                      label: l10n.year_summary_longest,
+                      highlight: summary.longestBook!,
+                      metric: l10n.year_summary_pages_short(
+                        summary.longestBook!.pages ?? 0,
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 12),
         ],
@@ -1227,73 +1205,6 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
           const SizedBox(height: 12),
         ],
 
-        // Custom Rating Criteria Averages
-        if (summary.ratingFieldAverages.isNotEmpty) ...[
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: _cardDeco(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildCardSubheading(l10n.year_summary_rating_criteria),
-                const SizedBox(height: 10),
-                ...summary.ratingFieldAverages.map((c) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 7),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            c.fieldName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: V2Typography.family,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: V2Colors.textPrimary,
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          width: 90,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(999),
-                            child: LinearProgressIndicator(
-                              value: (c.average / 5.0).clamp(0.0, 1.0),
-                              minHeight: 7,
-                              backgroundColor: V2Colors.divider,
-                              valueColor: AlwaysStoppedAnimation(
-                                V2Colors.rating,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        SizedBox(
-                          width: 44,
-                          child: Text(
-                            '${c.average.toStringAsFixed(1)} ★',
-                            textAlign: TextAlign.right,
-                            style: TextStyle(
-                              fontFamily: V2Typography.family,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: V2Colors.rating,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-        ],
-
         // Publication years: Oldest / Newest + New Releases vs Backlist
         if (summary.oldestPublicationBook != null ||
             summary.newestPublicationBook != null)
@@ -1320,38 +1231,41 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    if (summary.oldestPublicationBook != null)
-                      Expanded(
-                        child: _buildCompactExtreme(
-                          label: l10n.year_summary_oldest,
-                          title: summary.oldestPublicationBook!.title,
-                          metric:
-                              '${summary.oldestPublicationBook!.publicationYear}',
-                          onTap:
-                              () => _openBookDetail(
-                                summary.oldestPublicationBook!.book,
-                              ),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (summary.oldestPublicationBook != null)
+                        Expanded(
+                          child: _buildCompactExtreme(
+                            label: l10n.year_summary_oldest,
+                            title: summary.oldestPublicationBook!.title,
+                            metric:
+                                '${summary.oldestPublicationBook!.publicationYear}',
+                            onTap:
+                                () => _openBookDetail(
+                                  summary.oldestPublicationBook!.book,
+                                ),
+                          ),
                         ),
-                      ),
-                    if (summary.oldestPublicationBook != null &&
-                        summary.newestPublicationBook != null)
-                      const SizedBox(width: 10),
-                    if (summary.newestPublicationBook != null)
-                      Expanded(
-                        child: _buildCompactExtreme(
-                          label: l10n.year_summary_newest,
-                          title: summary.newestPublicationBook!.title,
-                          metric:
-                              '${summary.newestPublicationBook!.publicationYear}',
-                          onTap:
-                              () => _openBookDetail(
-                                summary.newestPublicationBook!.book,
-                              ),
+                      if (summary.oldestPublicationBook != null &&
+                          summary.newestPublicationBook != null)
+                        const SizedBox(width: 10),
+                      if (summary.newestPublicationBook != null)
+                        Expanded(
+                          child: _buildCompactExtreme(
+                            label: l10n.year_summary_newest,
+                            title: summary.newestPublicationBook!.title,
+                            metric:
+                                '${summary.newestPublicationBook!.publicationYear}',
+                            onTap:
+                                () => _openBookDetail(
+                                  summary.newestPublicationBook!.book,
+                                ),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),

@@ -530,5 +530,112 @@ void main() {
         expect(find.text('2026 Reading Summary'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'YearSummaryScreen omits dropped sections, respects bottom viewPadding, and matches side-by-side card heights',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final shortTitleBook = _makeBook(
+          id: 1,
+          name: 'Dune',
+          author: 'Frank Herbert',
+          genre: 'Sci-Fi',
+          pages: 180,
+          language: 'English',
+          format: 'Hardcover',
+          editorial: 'Chilton Books',
+          place: 'Local Bookstore',
+          rating: 5.0,
+          pubYear: 1965,
+        );
+        final longTitleBook = _makeBook(
+          id: 2,
+          name:
+              'A Very Long Two-Line Book Title That Wraps Across Multiple Lines',
+          author: 'Author Name',
+          genre: 'Fantasy',
+          pages: 640,
+          language: 'Spanish',
+          format: 'Ebook',
+          editorial: 'Minotauro',
+          place: 'Library',
+          rating: 4.0,
+          pubYear: 2026,
+        );
+        final readDates = {
+          1: [
+            ReadDate(
+              bookId: 1,
+              dateStarted: '2026-01-01',
+              dateFinished: '2026-01-02',
+            ),
+          ],
+          2: [
+            ReadDate(
+              bookId: 2,
+              dateStarted: '2026-02-01',
+              dateFinished: '2026-02-20',
+            ),
+          ],
+        };
+
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(390, 844),
+              viewPadding: EdgeInsets.only(bottom: 48),
+            ),
+            child: MaterialApp(
+              key: UniqueKey(),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: YearSummaryScreen(
+                initialYear: 2026,
+                books: [shortTitleBook, longTitleBook],
+                bookReadDates: readDates,
+                bookSessions: const {},
+                formatSagaMapping: const {},
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        // Dropped sections should not appear
+        expect(find.text('Format × Language'), findsNothing);
+        expect(find.text('Top Editorials'), findsNothing);
+        expect(find.text('Where Books Came From'), findsNothing);
+        expect(find.text('Rating Criteria Averages'), findsNothing);
+
+        // Bottom padding accounts for Android native nav bar (28 + 48 = 76)
+        final scrollView = tester.widget<SingleChildScrollView>(
+          find.byType(SingleChildScrollView),
+        );
+        final padding = scrollView.padding! as EdgeInsets;
+        expect(padding.bottom, 76);
+
+        // Helper to find the card Container wrapping a given label
+        double cardHeightFor(String label) {
+          final containerFinder = find.ancestor(
+            of: find.text(label),
+            matching: find.byType(Container),
+          );
+          return tester.getSize(containerFinder.first).height;
+        }
+
+        // Median/Avg days Fastest & Slowest cards have matching height
+        expect(cardHeightFor('Fastest'), cardHeightFor('Slowest'));
+
+        // Shortest & Longest cards have matching height
+        expect(cardHeightFor('Shortest'), cardHeightFor('Longest'));
+
+        // Publication Years Oldest & Newest cards have matching height
+        expect(cardHeightFor('Oldest'), cardHeightFor('Newest'));
+      },
+    );
   });
 }
