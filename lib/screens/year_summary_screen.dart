@@ -759,14 +759,15 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
               children: [
                 _buildCardSubheading(l10n.year_summary_series_vs_standalone),
                 const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      Text(
                         '${l10n.series}: ${summary.seriesBooksCount} (${(seriesRatio * 100).round()}%)',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: V2Typography.family,
                           fontSize: 12.5,
@@ -774,14 +775,8 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
                           color: V2Colors.primary,
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
+                      Text(
                         '${l10n.standalone}: ${summary.standaloneBooksCount} (${((1 - seriesRatio) * 100).round()}%)',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.right,
                         style: TextStyle(
                           fontFamily: V2Typography.family,
                           fontSize: 12.5,
@@ -789,8 +784,8 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
                           color: V2Colors.textSecondary,
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 6),
                 ClipRRect(
