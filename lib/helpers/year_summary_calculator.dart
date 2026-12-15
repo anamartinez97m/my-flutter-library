@@ -843,7 +843,7 @@ class YearSummaryCalculator {
   }
 
   BookHighlight _toHighlight(_YearReadEntry e) => BookHighlight(
-    book: e.metadataBook,
+    book: e.book,
     title: e.title,
     author: e.author,
     coverUrl: e.coverUrl,
