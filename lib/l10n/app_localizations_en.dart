@@ -4952,4 +4952,210 @@ class AppLocalizationsEn extends AppLocalizations {
   String widget_time_left_hours_minutes(int hours, int minutes) {
     return '~$hours h $minutes min left';
   }
+
+  @override
+  String get year_summary_title => 'Year Summary';
+
+  @override
+  String year_summary_card_title(String year) {
+    return '$year Year Summary';
+  }
+
+  @override
+  String get year_summary_card_subtitle =>
+      'Genres, median pages, language, format & pace';
+
+  @override
+  String get year_summary_median_pages => 'Median Pages';
+
+  @override
+  String year_summary_avg_total_pages(String avg, String total) {
+    return 'Avg $avg · $total total';
+  }
+
+  @override
+  String year_summary_five_star_count(int count) {
+    return '$count five-star';
+  }
+
+  @override
+  String get year_summary_reading_time => 'Reading Time';
+
+  @override
+  String year_summary_days_streak(int days, int streak) {
+    return '${days}d read · ${streak}d streak';
+  }
+
+  @override
+  String year_summary_days_read(int days) {
+    return '$days days read';
+  }
+
+  @override
+  String get year_summary_challenge_title => 'Year Challenge';
+
+  @override
+  String get year_summary_taste_section => 'Taste & Breakdown';
+
+  @override
+  String get year_summary_top_genres => 'Top Genres';
+
+  @override
+  String get year_summary_top_tropes => 'Top Tropes';
+
+  @override
+  String get year_summary_top_authors => 'Most Read Authors';
+
+  @override
+  String get year_summary_languages => 'Languages';
+
+  @override
+  String get year_summary_formats => 'Formats';
+
+  @override
+  String get year_summary_format_language => 'Format × Language';
+
+  @override
+  String get year_summary_editorials => 'Top Editorials';
+
+  @override
+  String get year_summary_places => 'Where Books Came From';
+
+  @override
+  String get year_summary_series_vs_standalone => 'Series vs. Standalone';
+
+  @override
+  String get year_summary_sagas_completed => 'Sagas Completed';
+
+  @override
+  String get year_summary_pace_section => 'Pace & Habits';
+
+  @override
+  String get year_summary_books_per_month => 'Books per Month';
+
+  @override
+  String year_summary_best_month(String month, int count) {
+    return 'Best: $month ($count)';
+  }
+
+  @override
+  String year_summary_quietest_month(String month, int count) {
+    return 'Quietest: $month ($count)';
+  }
+
+  @override
+  String year_summary_median_days(String median, String avg) {
+    return 'Median ${median}d · Avg ${avg}d per book';
+  }
+
+  @override
+  String get year_summary_fastest => 'Fastest';
+
+  @override
+  String get year_summary_slowest => 'Slowest';
+
+  @override
+  String get year_summary_longest_streak => 'Longest Streak';
+
+  @override
+  String get year_summary_peak_time => 'Peak Reading Time';
+
+  @override
+  String get year_summary_rereads => 'Rereads';
+
+  @override
+  String get year_summary_dnfs => 'DNFs';
+
+  @override
+  String get year_summary_tandem => 'Tandem';
+
+  @override
+  String get year_summary_club_reads => 'Club Reads';
+
+  @override
+  String get year_summary_highlights_section => 'Book Highlights';
+
+  @override
+  String get year_summary_shortest => 'Shortest';
+
+  @override
+  String get year_summary_longest => 'Longest';
+
+  @override
+  String get year_summary_highest_rated => 'Highest Rated';
+
+  @override
+  String get year_summary_rating_criteria => 'Rating Criteria Averages';
+
+  @override
+  String get year_summary_publication_years => 'Publication Years';
+
+  @override
+  String get year_summary_oldest => 'Oldest';
+
+  @override
+  String get year_summary_newest => 'Newest';
+
+  @override
+  String year_summary_new_releases_vs_backlist(
+    int newReleases,
+    String year,
+    int backlist,
+  ) {
+    return '$newReleases new releases ($year) · $backlist backlist';
+  }
+
+  @override
+  String get year_summary_share => 'Share Year Summary';
+
+  @override
+  String get year_summary_share_image => 'Share image';
+
+  @override
+  String get year_summary_share_preparing => 'Preparing image…';
+
+  @override
+  String year_summary_share_header(String year) {
+    return '$year Reading Summary';
+  }
+
+  @override
+  String year_summary_med_pages_chip(String pages) {
+    return '$pages med. pages';
+  }
+
+  @override
+  String get year_summary_slot_late_night => 'Late night (0–6h)';
+
+  @override
+  String get year_summary_slot_morning => 'Morning (6–12h)';
+
+  @override
+  String get year_summary_slot_afternoon => 'Afternoon (12–18h)';
+
+  @override
+  String get year_summary_slot_night => 'Night (18–24h)';
+
+  @override
+  String year_summary_days_short(int days) {
+    return '${days}d';
+  }
+
+  @override
+  String year_summary_pages_short(int pages) {
+    return '${pages}p';
+  }
+
+  @override
+  String year_summary_no_data(String year) {
+    return 'No books finished in $year yet.';
+  }
+
+  @override
+  String get year_summary_books_read => 'Books Read';
+
+  @override
+  String year_summary_books_chip(int count) {
+    return '$count books';
+  }
 }

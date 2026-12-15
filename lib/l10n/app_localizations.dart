@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -8777,6 +8774,352 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'~{hours} h {minutes} min left'**
   String widget_time_left_hours_minutes(int hours, int minutes);
+
+  /// No description provided for @year_summary_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Year Summary'**
+  String get year_summary_title;
+
+  /// No description provided for @year_summary_card_title.
+  ///
+  /// In en, this message translates to:
+  /// **'{year} Year Summary'**
+  String year_summary_card_title(String year);
+
+  /// No description provided for @year_summary_card_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Genres, median pages, language, format & pace'**
+  String get year_summary_card_subtitle;
+
+  /// No description provided for @year_summary_median_pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Median Pages'**
+  String get year_summary_median_pages;
+
+  /// No description provided for @year_summary_avg_total_pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg {avg} · {total} total'**
+  String year_summary_avg_total_pages(String avg, String total);
+
+  /// No description provided for @year_summary_five_star_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} five-star'**
+  String year_summary_five_star_count(int count);
+
+  /// No description provided for @year_summary_reading_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Time'**
+  String get year_summary_reading_time;
+
+  /// No description provided for @year_summary_days_streak.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d read · {streak}d streak'**
+  String year_summary_days_streak(int days, int streak);
+
+  /// No description provided for @year_summary_days_read.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days read'**
+  String year_summary_days_read(int days);
+
+  /// No description provided for @year_summary_challenge_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Year Challenge'**
+  String get year_summary_challenge_title;
+
+  /// No description provided for @year_summary_taste_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Taste & Breakdown'**
+  String get year_summary_taste_section;
+
+  /// No description provided for @year_summary_top_genres.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Genres'**
+  String get year_summary_top_genres;
+
+  /// No description provided for @year_summary_top_tropes.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Tropes'**
+  String get year_summary_top_tropes;
+
+  /// No description provided for @year_summary_top_authors.
+  ///
+  /// In en, this message translates to:
+  /// **'Most Read Authors'**
+  String get year_summary_top_authors;
+
+  /// No description provided for @year_summary_languages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get year_summary_languages;
+
+  /// No description provided for @year_summary_formats.
+  ///
+  /// In en, this message translates to:
+  /// **'Formats'**
+  String get year_summary_formats;
+
+  /// No description provided for @year_summary_format_language.
+  ///
+  /// In en, this message translates to:
+  /// **'Format × Language'**
+  String get year_summary_format_language;
+
+  /// No description provided for @year_summary_editorials.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Editorials'**
+  String get year_summary_editorials;
+
+  /// No description provided for @year_summary_places.
+  ///
+  /// In en, this message translates to:
+  /// **'Where Books Came From'**
+  String get year_summary_places;
+
+  /// No description provided for @year_summary_series_vs_standalone.
+  ///
+  /// In en, this message translates to:
+  /// **'Series vs. Standalone'**
+  String get year_summary_series_vs_standalone;
+
+  /// No description provided for @year_summary_sagas_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sagas Completed'**
+  String get year_summary_sagas_completed;
+
+  /// No description provided for @year_summary_pace_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Pace & Habits'**
+  String get year_summary_pace_section;
+
+  /// No description provided for @year_summary_books_per_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Books per Month'**
+  String get year_summary_books_per_month;
+
+  /// No description provided for @year_summary_best_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {month} ({count})'**
+  String year_summary_best_month(String month, int count);
+
+  /// No description provided for @year_summary_quietest_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Quietest: {month} ({count})'**
+  String year_summary_quietest_month(String month, int count);
+
+  /// No description provided for @year_summary_median_days.
+  ///
+  /// In en, this message translates to:
+  /// **'Median {median}d · Avg {avg}d per book'**
+  String year_summary_median_days(String median, String avg);
+
+  /// No description provided for @year_summary_fastest.
+  ///
+  /// In en, this message translates to:
+  /// **'Fastest'**
+  String get year_summary_fastest;
+
+  /// No description provided for @year_summary_slowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Slowest'**
+  String get year_summary_slowest;
+
+  /// No description provided for @year_summary_longest_streak.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest Streak'**
+  String get year_summary_longest_streak;
+
+  /// No description provided for @year_summary_peak_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak Reading Time'**
+  String get year_summary_peak_time;
+
+  /// No description provided for @year_summary_rereads.
+  ///
+  /// In en, this message translates to:
+  /// **'Rereads'**
+  String get year_summary_rereads;
+
+  /// No description provided for @year_summary_dnfs.
+  ///
+  /// In en, this message translates to:
+  /// **'DNFs'**
+  String get year_summary_dnfs;
+
+  /// No description provided for @year_summary_tandem.
+  ///
+  /// In en, this message translates to:
+  /// **'Tandem'**
+  String get year_summary_tandem;
+
+  /// No description provided for @year_summary_club_reads.
+  ///
+  /// In en, this message translates to:
+  /// **'Club Reads'**
+  String get year_summary_club_reads;
+
+  /// No description provided for @year_summary_highlights_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Highlights'**
+  String get year_summary_highlights_section;
+
+  /// No description provided for @year_summary_shortest.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest'**
+  String get year_summary_shortest;
+
+  /// No description provided for @year_summary_longest.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest'**
+  String get year_summary_longest;
+
+  /// No description provided for @year_summary_highest_rated.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest Rated'**
+  String get year_summary_highest_rated;
+
+  /// No description provided for @year_summary_rating_criteria.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating Criteria Averages'**
+  String get year_summary_rating_criteria;
+
+  /// No description provided for @year_summary_publication_years.
+  ///
+  /// In en, this message translates to:
+  /// **'Publication Years'**
+  String get year_summary_publication_years;
+
+  /// No description provided for @year_summary_oldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get year_summary_oldest;
+
+  /// No description provided for @year_summary_newest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get year_summary_newest;
+
+  /// No description provided for @year_summary_new_releases_vs_backlist.
+  ///
+  /// In en, this message translates to:
+  /// **'{newReleases} new releases ({year}) · {backlist} backlist'**
+  String year_summary_new_releases_vs_backlist(
+    int newReleases,
+    String year,
+    int backlist,
+  );
+
+  /// No description provided for @year_summary_share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Year Summary'**
+  String get year_summary_share;
+
+  /// No description provided for @year_summary_share_image.
+  ///
+  /// In en, this message translates to:
+  /// **'Share image'**
+  String get year_summary_share_image;
+
+  /// No description provided for @year_summary_share_preparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing image…'**
+  String get year_summary_share_preparing;
+
+  /// No description provided for @year_summary_share_header.
+  ///
+  /// In en, this message translates to:
+  /// **'{year} Reading Summary'**
+  String year_summary_share_header(String year);
+
+  /// No description provided for @year_summary_med_pages_chip.
+  ///
+  /// In en, this message translates to:
+  /// **'{pages} med. pages'**
+  String year_summary_med_pages_chip(String pages);
+
+  /// No description provided for @year_summary_slot_late_night.
+  ///
+  /// In en, this message translates to:
+  /// **'Late night (0–6h)'**
+  String get year_summary_slot_late_night;
+
+  /// No description provided for @year_summary_slot_morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning (6–12h)'**
+  String get year_summary_slot_morning;
+
+  /// No description provided for @year_summary_slot_afternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon (12–18h)'**
+  String get year_summary_slot_afternoon;
+
+  /// No description provided for @year_summary_slot_night.
+  ///
+  /// In en, this message translates to:
+  /// **'Night (18–24h)'**
+  String get year_summary_slot_night;
+
+  /// No description provided for @year_summary_days_short.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d'**
+  String year_summary_days_short(int days);
+
+  /// No description provided for @year_summary_pages_short.
+  ///
+  /// In en, this message translates to:
+  /// **'{pages}p'**
+  String year_summary_pages_short(int pages);
+
+  /// No description provided for @year_summary_no_data.
+  ///
+  /// In en, this message translates to:
+  /// **'No books finished in {year} yet.'**
+  String year_summary_no_data(String year);
+
+  /// No description provided for @year_summary_books_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Books Read'**
+  String get year_summary_books_read;
+
+  /// No description provided for @year_summary_books_chip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} books'**
+  String year_summary_books_chip(int count);
 }
 
 class _AppLocalizationsDelegate
