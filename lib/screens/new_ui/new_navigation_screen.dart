@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:myrandomlibrary/config/v2_design_system.dart';
 import 'package:myrandomlibrary/l10n/app_localizations.dart';
+import 'package:myrandomlibrary/screens/add_book.dart';
 import 'package:myrandomlibrary/screens/new_ui/new_home_screen.dart';
 import 'package:myrandomlibrary/screens/new_ui/new_my_books_screen.dart';
 import 'package:myrandomlibrary/screens/new_ui/new_random_screen.dart';
@@ -22,22 +23,37 @@ import 'package:myrandomlibrary/services/app_update_service.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 
 class NewNavigationScreen extends StatefulWidget {
-  const NewNavigationScreen({super.key});
+  final int initialIndex;
+  final String? initialSettingsSection;
+  final bool openAddBookOnLaunch;
+
+  const NewNavigationScreen({
+    super.key,
+    this.initialIndex = 0,
+    this.initialSettingsSection,
+    this.openAddBookOnLaunch = false,
+  });
 
   @override
   State<NewNavigationScreen> createState() => _NewNavigationScreenState();
 }
 
 class _NewNavigationScreenState extends State<NewNavigationScreen> {
-  int _selectedIndex = 0;
+  late int _selectedIndex;
   VoidCallback? _clearHomeSearch;
   final AppUpdateService _appUpdateService = AppUpdateService();
 
   @override
   void initState() {
     super.initState();
+    _selectedIndex = widget.initialIndex;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkForAppUpdate();
+      if (widget.openAddBookOnLaunch && mounted) {
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const AddBookScreen()));
+      }
     });
   }
 
@@ -99,7 +115,10 @@ class _NewNavigationScreenState extends State<NewNavigationScreen> {
     const StatisticsScreen(),
     const NewMyBooksScreen(),
     const NewRandomScreen(),
-    const SettingsScreen(),
+    SettingsScreen(
+      initialExpandedSection: widget.initialSettingsSection,
+      onSwitchTab: switchToTab,
+    ),
   ];
 
   @override

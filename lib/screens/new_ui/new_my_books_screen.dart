@@ -11,6 +11,7 @@ import 'package:myrandomlibrary/screens/new_ui/user_list_detail_screen.dart';
 import 'package:myrandomlibrary/screens/new_ui/user_lists_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:myrandomlibrary/widgets/club_daily_target_view.dart';
+import 'package:myrandomlibrary/widgets/contextual_hint_banner.dart';
 import 'package:myrandomlibrary/widgets/shimmer_loading.dart';
 
 Widget _cover(dynamic book) {
@@ -480,6 +481,12 @@ class _TBRCardState extends State<_TBRCard> with WidgetsBindingObserver {
                 child: Center(
                   child: Column(
                     children: [
+                      ContextualHintBanner(
+                        hintKey: 'tbr_empty',
+                        title: l10n.hint_tbr_title,
+                        body: l10n.hint_tbr_body,
+                      ),
+                      const SizedBox(height: 16),
                       Icon(
                         Icons.bookmark_border,
                         size: 48,
@@ -714,6 +721,12 @@ class _ClubsCardState extends State<_ClubsCard> with WidgetsBindingObserver {
                 child: Center(
                   child: Column(
                     children: [
+                      ContextualHintBanner(
+                        hintKey: 'clubs_empty',
+                        title: l10n.hint_clubs_title,
+                        body: l10n.hint_clubs_body,
+                      ),
+                      const SizedBox(height: 16),
                       Icon(
                         Icons.groups_outlined,
                         size: 48,

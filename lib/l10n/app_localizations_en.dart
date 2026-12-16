@@ -3940,22 +3940,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tutorial_section_adding_books => 'Adding & Editing Books';
 
   @override
-  String get tutorial_section_book_detail => 'Book Detail';
+  String get tutorial_section_book_detail => 'Book Detail, Timer & Tandem';
 
   @override
-  String get tutorial_section_my_books => 'My Books';
+  String get tutorial_section_my_books => 'My Books: TBR, Lists & Clubs';
 
   @override
-  String get tutorial_section_statistics => 'Statistics';
+  String get tutorial_section_statistics => 'Statistics & Year Summary';
 
   @override
   String get tutorial_section_book_competition => 'Book Competition';
 
   @override
-  String get tutorial_section_random => 'Random Screen';
+  String get tutorial_section_random => 'Random Picker';
 
   @override
-  String get tutorial_section_settings => 'Settings';
+  String get tutorial_section_settings => 'Settings & Cloud Sync';
+
+  @override
+  String get tutorial_section_import_export => 'Import & Export (CSV)';
 
   @override
   String get tutorial_section_library_tools => 'Library Tools';
@@ -3965,43 +3968,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorial_desc_navigation =>
-      'The Home screen is your main library view. Use the bottom navigation bar to switch between Home, Statistics, My Books, Random, and Settings. On Home, tap the + button to add a new book quickly, or tap the filter icon to sort and filter your library by status, format, language, and more. Use the search bar to find books by title, author, or ISBN.';
+      'Bottom tabs: switch between Home, Statistics, My Books, Random, and Settings.\nSearch & filters: search by title, author, or ISBN, and filter or sort by status, format, genre, saga, language, and more.\nQuick add: tap the + button on Home to add a book by barcode, ISBN, or manually.';
 
   @override
   String get tutorial_desc_adding_books =>
-      'Tap the + FAB on Home to open the Add Book form. Enter the ISBN and tap the search icon to auto-fill title, author, publisher, pages, language, cover, and description from Google Books or Open Library. You can also scan the barcode directly with the camera icon. When entering a saga name, select it from the suggestions to auto-fill the format saga field. Bundles (box sets) can be created by enabling the bundle toggle and linking individual books.';
+      'ISBN & barcode autofill: enter an ISBN or scan the barcode to fetch cover, title, author, publisher, pages, language, and description.\nSeries & genres: picking an existing saga or universe auto-fills its format and merges in series genres.\nBundles & release dates: toggle Bundle to link books in a box set, and set full or partial Release Dates (Year / Month / Day).';
 
   @override
   String get tutorial_desc_book_detail =>
-      'Open any book to see its full detail screen. For books with a Started or Standby status, a progress bar is shown — tap it to update your reading progress by percentage or page number. Use the Start Reading, Mark as Finished, and Mark as Read buttons to change status. The reading sessions widget tracks each day you read and lets you log Did you read today? sessions. Tap the refresh icon to fetch updated cover and description from the internet.';
+      'Reading progress: tap the progress bar on Started or Standby books to update by page number or percentage.\nChronometer: time your reading sessions with the built-in timer; minimizing keeps it running and X lets you discard.\nTandem & Universe order: sync chapters across parallel books in Tandem Reading, or view and reorder a Saga Universe.\nWeighted ratings: score books across customizable criteria in Settings and refresh covers or descriptions anytime.';
 
   @override
   String get tutorial_desc_my_books =>
-      'The My Books tab lets you browse your library from different angles: grouped by Author, Saga, Decade, or Year. The Saga view shows completion progress for each series (e.g. 2 / 3 for a trilogy). Tap any group to see the books inside. Use the saga completion detail screen to see exactly which books you have and which are missing.';
+      'Reading & Standby: switch between active and paused reads with live progress bars.\nTBR queue: line up your next reads and cap the queue size in Settings → Library Display.\nCustom Lists: group Books, Authors, Sagas, Genres, or Tropes with custom icons and share any list as a PNG cover grid.\nReading Clubs: track shared target finish dates and daily page goals.';
 
   @override
   String get tutorial_desc_statistics =>
-      'The Statistics tab gives you a full overview of your reading habits. The dashboard shows a total books card, your latest book, and four configurable Quick Stats tiles — long-press any tile to change the stat it shows. Tap any section card to open a carousel of charts: Reading Activity (books and pages per year), Library Breakdown (status, format, language, place), Top Rankings (authors, genres, publishers), Ratings & Pages, Sagas & Series, Reading Patterns (heatmap, streaks, seasonal reading), and Best Book Champions. Set yearly reading goals in the Reading Goals card.';
+      'Quick Stats: long-press any of the four dashboard tiles to swap the metric it displays.\nYear Summary: review your yearly highlights, top books, and reading breakdown, and export a shareable PNG recap.\nChart sections: explore Reading Activity, Library Breakdown, Top Rankings, Ratings & Pages, Sagas & Series, Reading Patterns, and Price Statistics.';
 
   @override
   String get tutorial_desc_book_competition =>
-      'The Book Competition feature runs a monthly tournament between your started books. Each month, vote for your favourite book from the current candidates. Winners advance through monthly, quarterly, semifinal, and yearly rounds. Access the competition from the Statistics section or the dedicated screen. Past years\' results are also available to review.';
+      'Monthly rounds: vote for your favourite book among each month\'s candidates.\nTournament bracket: winners advance through monthly, quarterly, semifinal, and yearly rounds.\nPast years: open the competition from Statistics to revisit previous years\' champions.';
 
   @override
   String get tutorial_desc_random =>
-      'The Random screen picks a random book from your library based on your chosen filters. Shake or tap to get a suggestion when you\'re not sure what to read next. The Year Challenges section lets you set reading goals and track themed challenges throughout the year.';
+      'Select Books: pick specific books from your library and let the app choose one at random.\nFilters: narrow down by status, genre, language, pages, or TBR, then roll for a recommendation.\nMood discovery: when enabled, describe the vibe you want for tailored suggestions.';
 
   @override
   String get tutorial_desc_settings =>
-      'Settings is organized into collapsible sections. Appearance: choose Light, Dark, or System theme and customize your colour palette. Library Display: set TBR limits, configure which filters and card fields are shown on Home, and set the default sort order. Cloud Sync: back up your library to the cloud or restore from a previous backup, and configure automatic backup frequency. Import/Export: import from CSV (including Goodreads exports) or export your full library. Reading Reminders: set a daily notification to prompt you to log your reading.';
+      'Appearance & dates: pick from 4 palettes (Light, Dark, or System) and configure your Date Format and week start.\nLibrary Display & Customization: set TBR limits, Home filters and card fields, default sort, rating criteria, and dropdown values.\nCloud Sync: sign in with Google to back up or restore your library and configure automatic backup frequency.\nReading Reminders & Widgets: schedule daily reading notifications and keep your home screen widget updated.';
+
+  @override
+  String get tutorial_desc_import_export =>
+      'Goodreads & custom CSV import: bring in your existing library with column mapping and status translation.\nCSV export: export your full library anytime as a local CSV backup.';
 
   @override
   String get tutorial_desc_library_tools =>
-      'Library Tools (found in Settings) contains three bulk-edit utilities. Assign Books to Value: pick a field and a value, then select which books to assign it to — useful for tagging many books at once. Fill Empty Fields Wizard: shows books with a specific field empty, grouped by author, with smart suggestions from peer books. Smart Suggestions: the app analyses your library for inconsistencies (e.g. books in the same saga with different format values) and proposes fixes that you can accept or reject one by one.';
+      'Assign Books to Value: pick a field and value, then bulk-tag multiple books at once.\nFill Empty Fields Wizard: fill missing fields grouped by author with suggestions from peer books.\nSmart Suggestions & CSV bulk edit: fix saga/format inconsistencies one by one or bulk-update prices and genres by Book ID.';
 
   @override
   String get tutorial_desc_dialogs =>
-      'Several important dialogs and flows are available throughout the app. Quick Add: a minimal form accessible from Home for rapid book entry. Reading Club: log and track reading club sessions for a book. CSV Import: import books from a Goodreads export or a custom CSV file, with column mapping and status translation. Delete All Data: found in Settings, this permanently removes your entire library — a confirmation dialog is always shown before proceeding.';
+      'Reading sessions: log daily reading or use the chronometer directly from a book\'s detail screen.\nReading Clubs: attach a club name and target date to any book to track daily progress.\nDelete All Data: permanently clears your local library from Settings after confirmation.';
 
   @override
   String get new_session => 'New Session';
@@ -5163,4 +5170,188 @@ class AppLocalizationsEn extends AppLocalizations {
   String year_summary_books_chip(int count) {
     return '$count books';
   }
+
+  @override
+  String get onboarding_skip => 'Skip';
+
+  @override
+  String get onboarding_back => 'Back';
+
+  @override
+  String get onboarding_slide1_title => 'Your library, organized in seconds';
+
+  @override
+  String get onboarding_slide1_desc =>
+      'Scan barcodes, search by ISBN, or add books manually — including sagas, bundles, and editions.';
+
+  @override
+  String get onboarding_slide1_badge => 'Auto-fill via ISBN';
+
+  @override
+  String get onboarding_slide1_scan_sub =>
+      'Cover, author, pages & saga fetched';
+
+  @override
+  String get onboarding_slide2_title => 'Track progress & time your reads';
+
+  @override
+  String get onboarding_slide2_desc =>
+      'Update by page or percentage, use the built-in chronometer, and sync chapters with Tandem Reading.';
+
+  @override
+  String get onboarding_slide2_timer_label => 'Reading Chronometer';
+
+  @override
+  String get onboarding_slide2_logged => 'Logged today · 1h 12m';
+
+  @override
+  String get onboarding_slide2_streak => '12-day streak';
+
+  @override
+  String get onboarding_slide3_title => 'Curate, discover & recap';
+
+  @override
+  String get onboarding_slide3_desc =>
+      'Manage custom lists, reading clubs, and TBR limits — then explore your stats and yearly recap.';
+
+  @override
+  String get onboarding_slide3_tbr_title => 'TBR Queue';
+
+  @override
+  String get onboarding_slide3_tbr_sub => 'Cap your next reads';
+
+  @override
+  String get onboarding_slide3_lists_title => 'Custom Lists';
+
+  @override
+  String get onboarding_slide3_lists_sub => 'Share cover grids as PNG';
+
+  @override
+  String get onboarding_slide3_random_title => 'Random Picker';
+
+  @override
+  String get onboarding_slide3_random_sub => 'Pick by books or filters';
+
+  @override
+  String get onboarding_slide3_summary_title => 'Year Summary';
+
+  @override
+  String get onboarding_slide3_summary_sub => 'Charts & shareable recap';
+
+  @override
+  String get onboarding_slide4_theme_label => 'Theme';
+
+  @override
+  String get onboarding_slide4_begin_label => 'How would you like to begin?';
+
+  @override
+  String get onboarding_action_add_title => 'Add your first book';
+
+  @override
+  String get onboarding_action_add_sub => 'Scan barcode, ISBN, or manual entry';
+
+  @override
+  String get onboarding_action_import_title => 'Import from Goodreads / CSV';
+
+  @override
+  String get onboarding_action_import_sub => 'Bring your existing library';
+
+  @override
+  String get onboarding_action_backup_title => 'Restore Cloud Backup';
+
+  @override
+  String get onboarding_action_backup_sub => 'Sign in with Google to sync';
+
+  @override
+  String get onboarding_go_to_library => 'Or go straight to my library';
+
+  @override
+  String get tutorial_search_hint =>
+      'Search topics (Goodreads, TBR, backup...)';
+
+  @override
+  String tutorial_matching_topics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matching topics',
+      one: '1 matching topic',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tutorial_no_matches(String query) {
+    return 'No tutorial topics match \"$query\"';
+  }
+
+  @override
+  String get tutorial_replay_title => 'Replay Welcome Guide';
+
+  @override
+  String get tutorial_replay_subtitle => 'View the 4-step intro again';
+
+  @override
+  String get tutorial_go_home => 'Open Home';
+
+  @override
+  String get tutorial_go_add_book => 'Add a book';
+
+  @override
+  String get tutorial_go_my_books => 'Open My Books';
+
+  @override
+  String get tutorial_go_statistics => 'Open Statistics';
+
+  @override
+  String get tutorial_go_random => 'Open Random';
+
+  @override
+  String get tutorial_go_cloud_sync => 'Open Cloud Sync';
+
+  @override
+  String get tutorial_go_import_export => 'Open Import / Export';
+
+  @override
+  String get tutorial_go_library_tools => 'Open Library Tools';
+
+  @override
+  String get hint_badge => 'Quick Tip';
+
+  @override
+  String get hint_got_it => 'Got it';
+
+  @override
+  String get hint_home_title => 'Start building your library';
+
+  @override
+  String get hint_home_body =>
+      'Tap + to scan a barcode, auto-fill by ISBN, or add a book manually. You can also import a Goodreads CSV from Settings.';
+
+  @override
+  String get hint_home_action => 'Add first book';
+
+  @override
+  String get hint_lists_title => 'Organize with custom lists';
+
+  @override
+  String get hint_lists_body =>
+      'Each list holds one type (Books, Authors, Sagas, Genres, or Tropes) with its own icon. Sort manually and share any list as a cover-grid PNG.';
+
+  @override
+  String get hint_lists_action => 'Create first list';
+
+  @override
+  String get hint_tbr_title => 'How TBR works';
+
+  @override
+  String get hint_tbr_body =>
+      'Flag unread books as TBR from any book\'s detail screen to line up your next reads. Set a TBR limit in Settings → Library Display.';
+
+  @override
+  String get hint_clubs_title => 'Track reading clubs';
+
+  @override
+  String get hint_clubs_body =>
+      'Add a book to a Reading Club from its detail screen with a target finish date to see your daily page goal here.';
 }

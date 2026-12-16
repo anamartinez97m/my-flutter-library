@@ -3987,22 +3987,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tutorial_section_adding_books => 'Añadir y Editar Libros';
 
   @override
-  String get tutorial_section_book_detail => 'Detalle del Libro';
+  String get tutorial_section_book_detail => 'Detalle, Cronómetro y Tándem';
 
   @override
-  String get tutorial_section_my_books => 'Mis Libros';
+  String get tutorial_section_my_books => 'Mis Libros: TBR, Listas y Clubs';
 
   @override
-  String get tutorial_section_statistics => 'Estadísticas';
+  String get tutorial_section_statistics => 'Estadísticas y Resumen Anual';
 
   @override
   String get tutorial_section_book_competition => 'Competición de Libros';
 
   @override
-  String get tutorial_section_random => 'Pantalla Aleatoria';
+  String get tutorial_section_random => 'Selector Aleatorio';
 
   @override
-  String get tutorial_section_settings => 'Ajustes';
+  String get tutorial_section_settings => 'Ajustes y Nube';
+
+  @override
+  String get tutorial_section_import_export => 'Importar y Exportar (CSV)';
 
   @override
   String get tutorial_section_library_tools => 'Herramientas de Biblioteca';
@@ -4012,43 +4015,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tutorial_desc_navigation =>
-      'La pantalla de Inicio es tu vista principal de la biblioteca. Usa la barra de navegación inferior para moverte entre Inicio, Estadísticas, Mis Libros, Aleatorio y Ajustes. En Inicio, pulsa el botón + para añadir un libro rápidamente, o pulsa el icono de filtro para ordenar y filtrar tu biblioteca por estado, formato, idioma y más. Usa la barra de búsqueda para encontrar libros por título, autor o ISBN.';
+      'Pestañas inferiores: muévete entre Inicio, Estadísticas, Mis Libros, Aleatorio y Ajustes.\nBúsqueda y filtros: busca por título, autor o ISBN, y filtra u ordena por estado, formato, género, saga, idioma y más.\nAñadir rápido: pulsa el botón + en Inicio para añadir un libro con código de barras, ISBN o a mano.';
 
   @override
   String get tutorial_desc_adding_books =>
-      'Pulsa el botón + en Inicio para abrir el formulario de Añadir Libro. Introduce el ISBN y pulsa el icono de búsqueda para rellenar automáticamente el título, autor, editorial, páginas, idioma, portada y descripción desde Google Books o Open Library. También puedes escanear el código de barras directamente con el icono de cámara. Al introducir el nombre de una saga, selecciónala de las sugerencias para rellenar automáticamente el campo de formato de saga. Los bundles (packs de libros) se crean activando el interruptor de bundle y vinculando libros individuales.';
+      'Autocompletar con ISBN: introduce un ISBN o escanea el código de barras para obtener portada, título, autor, editorial, páginas, idioma y sinopsis.\nSagas y géneros: al elegir una saga o universo existente se rellena el formato y se añaden sus géneros.\nBundles y fecha de publicación: activa Bundle para vincular libros en un pack y elige fecha completa o parcial (Año / Mes / Día).';
 
   @override
   String get tutorial_desc_book_detail =>
-      'Abre cualquier libro para ver su pantalla de detalle completa. Para libros con estado Iniciado o En Espera, se muestra una barra de progreso — púlsala para actualizar tu progreso de lectura por porcentaje o número de página. Usa los botones Comenzar a Leer, Marcar como Terminado y Marcar como Leído para cambiar el estado. El widget de sesiones de lectura registra cada día que lees y te permite anotar sesiones de ¿Has leído hoy?. Pulsa el icono de actualizar para obtener portada y descripción actualizadas de internet.';
+      'Progreso de lectura: pulsa la barra de progreso en libros Iniciados o En Espera para actualizar por página o porcentaje.\nCronómetro: cronometra tus sesiones de lectura; al minimizar sigue contando y con X puedes descartar la sesión.\nTándem y Universo: sincroniza capítulos en Lectura en Tándem o consulta y ordena un Universo de Sagas.\nValoraciones ponderadas: puntúa según tus criterios configurables en Ajustes y actualiza portadas o sinopsis cuando quieras.';
 
   @override
   String get tutorial_desc_my_books =>
-      'La pestaña Mis Libros te permite explorar tu biblioteca desde distintos ángulos: agrupados por Autor, Saga, Década o Año. La vista de Sagas muestra el progreso de finalización de cada serie (por ejemplo, 2 / 3 para una trilogía). Pulsa cualquier grupo para ver los libros que contiene. Usa la pantalla de detalle de saga para ver exactamente qué libros tienes y cuáles faltan.';
+      'Leyendo y En Espera: alterna entre lecturas activas y pausadas con barras de progreso.\nLista TBR: organiza tus próximas lecturas y fija un límite en Ajustes → Visualización.\nListas personalizadas: agrupa Libros, Autores, Sagas, Géneros o Tropos con iconos propios y comparte cualquier lista como mosaico PNG.\nClubs de lectura: controla fechas objetivo y metas diarias de páginas.';
 
   @override
   String get tutorial_desc_statistics =>
-      'La pestaña de Estadísticas ofrece una visión completa de tus hábitos de lectura. El panel muestra la tarjeta de libros totales, tu último libro y cuatro fichas de Estadísticas Rápidas configurables — mantén pulsada cualquier ficha para cambiar el dato que muestra. Pulsa cualquier tarjeta de sección para abrir un carrusel de gráficos: Actividad Lectora (libros y páginas por año), Desglose de Biblioteca (estado, formato, idioma, lugar), Top Rankings (autores, géneros, editoriales), Valoraciones y Páginas, Sagas y Series, Patrones de Lectura (mapa de calor, rachas, lectura estacional) y Campeones de Libros. Establece objetivos de lectura anuales en la tarjeta de Objetivos de Lectura.';
+      'Estadísticas rápidas: mantén pulsada cualquiera de las cuatro fichas del panel para cambiar el dato que muestra.\nResumen anual: repasa tus destacados del año, mejores libros y desglose de lectura, y comparte una imagen PNG.\nSecciones de gráficos: explora Actividad Lectora, Desglose de Biblioteca, Top Rankings, Valoraciones y Páginas, Sagas y Series, Patrones de Lectura y Estadísticas de Precios.';
 
   @override
   String get tutorial_desc_book_competition =>
-      'La Competición de Libros organiza un torneo mensual entre tus libros iniciados. Cada mes, vota por tu libro favorito entre los candidatos actuales. Los ganadores avanzan por rondas mensuales, trimestrales, semifinales y anuales. Accede a la competición desde la sección de Estadísticas o desde la pantalla dedicada. Los resultados de años anteriores también están disponibles para consultar.';
+      'Rondas mensuales: vota tu libro favorito entre los candidatos de cada mes.\nCuadro del torneo: los ganadores avanzan por rondas mensuales, trimestrales, semifinales y anuales.\nAños anteriores: accede desde Estadísticas para revisar los campeones de años pasados.';
 
   @override
   String get tutorial_desc_random =>
-      'La pantalla Aleatorio elige un libro aleatorio de tu biblioteca según los filtros que selecciones. Agita o pulsa para obtener una sugerencia cuando no sepas qué leer. La sección de Desafíos del Año te permite establecer objetivos de lectura y hacer seguimiento de retos temáticos a lo largo del año.';
+      'Seleccionar libros: elige varios libros concretos de tu biblioteca y deja que la app escoja uno al azar.\nFiltros: acota por estado, género, idioma, páginas o TBR y pide una recomendación.\nDescubrimiento por ambiente: cuando está disponible, describe el tipo de lectura que te apetece.';
 
   @override
   String get tutorial_desc_settings =>
-      'Los Ajustes están organizados en secciones desplegables. Apariencia: elige el tema Claro, Oscuro o del Sistema y personaliza tu paleta de colores. Visualización de Biblioteca: establece límites de lista de lectura pendiente, configura qué filtros y campos de tarjeta se muestran en Inicio, y establece el orden de clasificación predeterminado. Sincronización en la Nube: haz una copia de seguridad de tu biblioteca en la nube o restáurala desde una copia anterior, y configura la frecuencia de copia automática. Importar/Exportar: importa desde CSV (incluidas exportaciones de Goodreads) o exporta tu biblioteca completa. Recordatorios de Lectura: establece una notificación diaria para animarte a registrar tu lectura.';
+      'Apariencia y fechas: elige entre 4 paletas (Claro, Oscuro o Sistema) y configura el formato de fecha y el inicio de semana.\nVisualización y personalización: fija límites de TBR, filtros y campos en Inicio, orden predeterminado, criterios de valoración y desplegables.\nSincronización en la nube: inicia sesión con Google para hacer copias o restaurar tu biblioteca y programar copias automáticas.\nRecordatorios y widgets: activa notificaciones diarias de lectura y mantén actualizado el widget de inicio.';
+
+  @override
+  String get tutorial_desc_import_export =>
+      'Importación Goodreads y CSV: trae tu biblioteca actual con mapeo de columnas y traducción de estados.\nExportación CSV: exporta toda tu biblioteca en cualquier momento como copia local en CSV.';
 
   @override
   String get tutorial_desc_library_tools =>
-      'Las Herramientas de Biblioteca (en Ajustes) contienen tres utilidades de edición masiva. Asignar Libros a Valor: elige un campo y un valor, luego selecciona qué libros asignarlo — útil para etiquetar muchos libros a la vez. Asistente para Rellenar Campos Vacíos: muestra libros con un campo específico vacío, agrupados por autor, con sugerencias inteligentes de libros del mismo autor. Sugerencias Inteligentes: la aplicación analiza tu biblioteca en busca de inconsistencias (por ejemplo, libros de la misma saga con distintos valores de formato) y propone correcciones que puedes aceptar o rechazar una a una.';
+      'Asignar libros a un valor: elige campo y valor para etiquetar varios libros a la vez.\nAsistente de campos vacíos: completa campos faltantes agrupados por autor con sugerencias de otros libros.\nSugerencias inteligentes y edición CSV: corrige inconsistencias de saga/formato una a una o actualiza precios y géneros por ID.';
 
   @override
   String get tutorial_desc_dialogs =>
-      'Hay varios diálogos y flujos importantes disponibles en toda la aplicación. Añadir Rápido: un formulario mínimo accesible desde Inicio para entrada rápida de libros. Club de Lectura: registra y haz seguimiento de sesiones de club de lectura para un libro. Importación CSV: importa libros desde una exportación de Goodreads o un archivo CSV personalizado, con mapeo de columnas y traducción de estados. Eliminar Todos los Datos: en Ajustes, esto elimina permanentemente toda tu biblioteca — siempre se muestra un diálogo de confirmación antes de continuar.';
+      'Sesiones de lectura: registra tu lectura diaria o abre el cronómetro desde la ficha del libro.\nClubs de lectura: asocia un club y fecha objetivo a cualquier libro para seguir tu progreso diario.\nEliminar todos los datos: borra permanentemente tu biblioteca local desde Ajustes tras confirmación.';
 
   @override
   String get new_session => 'Nueva Sesión';
@@ -5217,4 +5224,191 @@ class AppLocalizationsEs extends AppLocalizations {
   String year_summary_books_chip(int count) {
     return '$count libros';
   }
+
+  @override
+  String get onboarding_skip => 'Saltar';
+
+  @override
+  String get onboarding_back => 'Atrás';
+
+  @override
+  String get onboarding_slide1_title => 'Tu biblioteca, organizada al instante';
+
+  @override
+  String get onboarding_slide1_desc =>
+      'Escanea códigos de barras, busca por ISBN o añade libros manualmente — incluyendo sagas, bundles y ediciones.';
+
+  @override
+  String get onboarding_slide1_badge => 'Autocompletar con ISBN';
+
+  @override
+  String get onboarding_slide1_scan_sub =>
+      'Portada, autor, páginas y saga obtenidos';
+
+  @override
+  String get onboarding_slide2_title => 'Registra progreso y mide tus lecturas';
+
+  @override
+  String get onboarding_slide2_desc =>
+      'Actualiza por página o porcentaje, usa el cronómetro integrado y sincroniza capítulos con Lectura en Tándem.';
+
+  @override
+  String get onboarding_slide2_timer_label => 'Cronómetro de lectura';
+
+  @override
+  String get onboarding_slide2_logged => 'Registrado hoy · 1h 12m';
+
+  @override
+  String get onboarding_slide2_streak => 'Racha de 12 días';
+
+  @override
+  String get onboarding_slide3_title => 'Organiza, descubre y resume';
+
+  @override
+  String get onboarding_slide3_desc =>
+      'Gestiona listas personalizadas, clubs de lectura y tu TBR — luego explora tus estadísticas y tu resumen anual.';
+
+  @override
+  String get onboarding_slide3_tbr_title => 'Lista TBR';
+
+  @override
+  String get onboarding_slide3_tbr_sub => 'Limita tus próximas lecturas';
+
+  @override
+  String get onboarding_slide3_lists_title => 'Listas';
+
+  @override
+  String get onboarding_slide3_lists_sub => 'Comparte mosaicos en PNG';
+
+  @override
+  String get onboarding_slide3_random_title => 'Aleatorio';
+
+  @override
+  String get onboarding_slide3_random_sub => 'Elige por libros o filtros';
+
+  @override
+  String get onboarding_slide3_summary_title => 'Resumen anual';
+
+  @override
+  String get onboarding_slide3_summary_sub =>
+      'Gráficos y resumen para compartir';
+
+  @override
+  String get onboarding_slide4_theme_label => 'Tema';
+
+  @override
+  String get onboarding_slide4_begin_label => '¿Cómo quieres empezar?';
+
+  @override
+  String get onboarding_action_add_title => 'Añade tu primer libro';
+
+  @override
+  String get onboarding_action_add_sub =>
+      'Escanea código, busca ISBN o añade a mano';
+
+  @override
+  String get onboarding_action_import_title => 'Importar de Goodreads / CSV';
+
+  @override
+  String get onboarding_action_import_sub => 'Trae tu biblioteca actual';
+
+  @override
+  String get onboarding_action_backup_title => 'Restaurar copia en la nube';
+
+  @override
+  String get onboarding_action_backup_sub =>
+      'Inicia sesión con Google para sincronizar';
+
+  @override
+  String get onboarding_go_to_library => 'O ir directamente a mi biblioteca';
+
+  @override
+  String get tutorial_search_hint => 'Buscar temas (Goodreads, TBR, copia...)';
+
+  @override
+  String tutorial_matching_topics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count temas coincidentes',
+      one: '1 tema coincidente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tutorial_no_matches(String query) {
+    return 'Ningún tema coincide con \"$query\"';
+  }
+
+  @override
+  String get tutorial_replay_title => 'Ver guía de bienvenida';
+
+  @override
+  String get tutorial_replay_subtitle =>
+      'Vuelve a ver la introducción de 4 pasos';
+
+  @override
+  String get tutorial_go_home => 'Ir a Inicio';
+
+  @override
+  String get tutorial_go_add_book => 'Añadir libro';
+
+  @override
+  String get tutorial_go_my_books => 'Ir a Mis Libros';
+
+  @override
+  String get tutorial_go_statistics => 'Ir a Estadísticas';
+
+  @override
+  String get tutorial_go_random => 'Ir a Aleatorio';
+
+  @override
+  String get tutorial_go_cloud_sync => 'Abrir Sincronización';
+
+  @override
+  String get tutorial_go_import_export => 'Abrir Importar / Exportar';
+
+  @override
+  String get tutorial_go_library_tools => 'Abrir Herramientas';
+
+  @override
+  String get hint_badge => 'Consejo rápido';
+
+  @override
+  String get hint_got_it => 'Entendido';
+
+  @override
+  String get hint_home_title => 'Empieza tu biblioteca';
+
+  @override
+  String get hint_home_body =>
+      'Pulsa + para escanear un código de barras, rellenar por ISBN o añadir un libro a mano. También puedes importar un CSV de Goodreads desde Ajustes.';
+
+  @override
+  String get hint_home_action => 'Añadir primer libro';
+
+  @override
+  String get hint_lists_title => 'Organiza con listas personalizadas';
+
+  @override
+  String get hint_lists_body =>
+      'Cada lista agrupa un tipo (Libros, Autores, Sagas, Géneros o Tropos) con su propio icono. Ordénala a mano y compártela como imagen PNG.';
+
+  @override
+  String get hint_lists_action => 'Crear primera lista';
+
+  @override
+  String get hint_tbr_title => 'Cómo funciona tu TBR';
+
+  @override
+  String get hint_tbr_body =>
+      'Marca libros sin leer como TBR desde su ficha para planear tus próximas lecturas. Puedes poner un límite de TBR en Ajustes → Visualización.';
+
+  @override
+  String get hint_clubs_title => 'Sigue tus clubs de lectura';
+
+  @override
+  String get hint_clubs_body =>
+      'Añade un libro a un Club de Lectura desde su ficha con fecha objetivo para ver aquí tu meta diaria de páginas.';
 }

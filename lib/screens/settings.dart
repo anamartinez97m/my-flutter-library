@@ -42,7 +42,14 @@ Color get _kChipSelected => V2Colors.chipSelected;
 Color get _kSub => V2Colors.textSecondary;
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  final String? initialExpandedSection;
+  final ValueChanged<int>? onSwitchTab;
+
+  const SettingsScreen({
+    super.key,
+    this.initialExpandedSection,
+    this.onSwitchTab,
+  });
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -242,6 +249,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialExpandedSection != null) {
+      _v2ExpandedSections.add(widget.initialExpandedSection!);
+    }
     _loadEnabledFilters();
     _loadEnabledCardFields();
     _loadReadingReminderSettings();
@@ -2136,11 +2146,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.school_outlined,
                     title: l10n.tutorial_title,
                     subtitle: l10n.tutorial_subtitle,
-                    onTap: () {
-                      Navigator.push(
+                    onTap: () async {
+                      final deepLink = await Navigator.push<TutorialDeepLink>(
                         context,
-                        MaterialPageRoute(builder: (_) => TutorialScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const TutorialScreen(),
+                        ),
                       );
+                      if (!mounted || deepLink == null) return;
+                      if (deepLink.settingsSection != null) {
+                        setState(() {
+                          _v2ExpandedSections
+                            ..clear()
+                            ..add(deepLink.settingsSection!);
+                        });
+                      } else if (deepLink.tabIndex != null) {
+                        widget.onSwitchTab?.call(deepLink.tabIndex!);
+                      }
                     },
                   ),
                   const SizedBox(height: 16),
