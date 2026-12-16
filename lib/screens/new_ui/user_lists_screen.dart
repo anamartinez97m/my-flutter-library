@@ -466,7 +466,21 @@ class _UserListsScreenState extends State<UserListsScreen> {
           _loading
               ? const Center(child: CircularProgressIndicator())
               : _lists.isEmpty
-              ? UserListsEmptyState(onCreate: _create)
+              ? LayoutBuilder(
+                builder:
+                    (context, constraints) => SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 96),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: (constraints.maxHeight - 104).clamp(
+                            0.0,
+                            double.infinity,
+                          ),
+                        ),
+                        child: UserListsEmptyState(onCreate: _create),
+                      ),
+                    ),
+              )
               : ReorderableListView.builder(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 96),
                 buildDefaultDragHandles: false,
