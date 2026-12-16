@@ -6,6 +6,22 @@ import 'package:myrandomlibrary/screens/add_book.dart';
 import 'package:myrandomlibrary/screens/get_started_screen.dart';
 import 'package:provider/provider.dart';
 
+/// Normalizes text for accent- and case-insensitive search (1-to-1 char mapping).
+String _normalizeTutorialSearch(String text) {
+  const accents = 'ÀÁÂÃÄÅàáâãäåÒÓÔÕÖØòóôõöøÈÉÊËèéêëÇçÌÍÎÏìíîïÙÚÛÜùúûüÿÑñ';
+  const withoutAccents =
+      'AAAAAAaaaaaaOOOOOOooooooEEEEeeeeCcIIIIiiiiUUUUuuuuyNn';
+
+  final lower = text.toLowerCase();
+  final buffer = StringBuffer();
+  for (int i = 0; i < lower.length; i++) {
+    final ch = lower[i];
+    final idx = accents.indexOf(ch);
+    buffer.write(idx >= 0 ? withoutAccents[idx] : ch);
+  }
+  return buffer.toString();
+}
+
 /// Deep-link destination returned to [SettingsScreen] when the user taps a
 /// "Go there" action inside [TutorialScreen].
 class TutorialDeepLink {
@@ -218,17 +234,19 @@ class _TutorialScreenState extends State<TutorialScreen> {
     }
 
     final trimmedQuery = _query.trim();
-    final lowerQuery = trimmedQuery.toLowerCase();
-    final isSearching = lowerQuery.isNotEmpty;
+    final normalizedQuery = _normalizeTutorialSearch(trimmedQuery);
+    final isSearching = normalizedQuery.isNotEmpty;
 
     final visibleSections =
         _allSections.where((section) {
           if (section.adminOnly && !isAdmin) return false;
           if (!isSearching) return true;
-          final title = _getTitle(l10n, section.key).toLowerCase();
-          if (title.contains(lowerQuery)) return true;
+          final title = _normalizeTutorialSearch(_getTitle(l10n, section.key));
+          if (title.contains(normalizedQuery)) return true;
           final bullets = _getBullets(l10n, section.key, isAdmin: isAdmin);
-          return bullets.any((b) => b.toLowerCase().contains(lowerQuery));
+          return bullets.any(
+            (b) => _normalizeTutorialSearch(b).contains(normalizedQuery),
+          );
         }).toList();
 
     return Scaffold(
@@ -317,7 +335,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                   isAdmin: isAdmin,
                 ),
                 actionLabel: _getActionLabel(l10n, visibleSections[i].key),
-                highlightQuery: lowerQuery,
+                highlightQuery: normalizedQuery,
                 isExpanded:
                     isSearching || _expandedKey == visibleSections[i].key,
                 onToggle: () {
@@ -676,11 +694,11 @@ class _TutorialSectionCard extends StatelessWidget {
     if (highlightQuery.isEmpty) {
       return [TextSpan(text: text, style: baseStyle)];
     }
-    final lowerText = text.toLowerCase();
+    final normalizedText = _normalizeTutorialSearch(text);
     final spans = <TextSpan>[];
     int start = 0;
     while (true) {
-      final index = lowerText.indexOf(highlightQuery, start);
+      final index = normalizedText.indexOf(highlightQuery, start);
       if (index < 0) {
         if (start < text.length) {
           spans.add(TextSpan(text: text.substring(start), style: baseStyle));
@@ -692,9 +710,10 @@ class _TutorialSectionCard extends StatelessWidget {
           TextSpan(text: text.substring(start, index), style: baseStyle),
         );
       }
+      final end = (index + highlightQuery.length).clamp(index, text.length);
       spans.add(
         TextSpan(
-          text: text.substring(index, index + highlightQuery.length),
+          text: text.substring(index, end),
           style: baseStyle.copyWith(
             backgroundColor: V2Colors.rating.withValues(alpha: 0.25),
             color: V2Colors.textPrimary,
@@ -702,7 +721,7 @@ class _TutorialSectionCard extends StatelessWidget {
           ),
         ),
       );
-      start = index + highlightQuery.length;
+      start = end;
     }
     return spans;
   }
