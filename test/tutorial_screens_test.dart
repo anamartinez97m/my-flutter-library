@@ -203,6 +203,39 @@ void main() {
       expect(result?.tabIndex, 2);
       expect(result?.settingsSection, isNull);
     });
+
+    testWidgets('search matches Spanish accented topics without accents', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<RoleProvider>(
+              create: (_) => _FakeRoleProvider(false),
+            ),
+            ChangeNotifierProvider<ThemeProvider>(
+              create: (_) => ThemeProvider(),
+            ),
+          ],
+          child: const MaterialApp(
+            locale: Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: TutorialScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'cronometro');
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('cronómetro', findRichText: true),
+        findsWidgets,
+      );
+      expect(find.textContaining('No hay temas'), findsNothing);
+    });
   });
 
   group('ContextualHintBanner', () {
