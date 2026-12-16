@@ -6,6 +6,7 @@ import 'package:myrandomlibrary/l10n/app_localizations.dart';
 import 'package:myrandomlibrary/model/user_list.dart';
 import 'package:myrandomlibrary/repositories/user_list_repository.dart';
 import 'package:myrandomlibrary/screens/new_ui/user_list_detail_screen.dart';
+import 'package:myrandomlibrary/widgets/contextual_hint_banner.dart';
 
 Future<UserListRepository> userListRepository() async =>
     UserListRepository(await DatabaseHelper.instance.database);
@@ -465,7 +466,21 @@ class _UserListsScreenState extends State<UserListsScreen> {
           _loading
               ? const Center(child: CircularProgressIndicator())
               : _lists.isEmpty
-              ? UserListsEmptyState(onCreate: _create)
+              ? LayoutBuilder(
+                builder:
+                    (context, constraints) => SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 96),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: (constraints.maxHeight - 104).clamp(
+                            0.0,
+                            double.infinity,
+                          ),
+                        ),
+                        child: UserListsEmptyState(onCreate: _create),
+                      ),
+                    ),
+              )
               : ReorderableListView.builder(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 96),
                 buildDefaultDragHandles: false,
@@ -555,6 +570,14 @@ class UserListsEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            ContextualHintBanner(
+              hintKey: 'lists_empty',
+              title: l10n.hint_lists_title,
+              body: l10n.hint_lists_body,
+              actionLabel: l10n.hint_lists_action,
+              onAction: onCreate,
+            ),
+            const SizedBox(height: 16),
             Icon(
               Icons.format_list_bulleted,
               size: 48,

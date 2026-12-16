@@ -13,6 +13,7 @@ import 'package:myrandomlibrary/utils/status_helper.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:myrandomlibrary/widgets/book_card_v2.dart';
+import 'package:myrandomlibrary/widgets/contextual_hint_banner.dart';
 import 'package:myrandomlibrary/widgets/shimmer_loading.dart';
 
 // ── Figma design tokens ────────────────────────────────────────────────────────
@@ -1269,6 +1270,34 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
             child: Consumer<BookProvider>(
               builder: (ctx, p, _) {
                 if (p.books.isEmpty) {
+                  if (p.allBooks.isEmpty) {
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                      child: Column(
+                        children: [
+                          ContextualHintBanner(
+                            hintKey: 'home_empty',
+                            title: l10n.hint_home_title,
+                            body: l10n.hint_home_body,
+                            actionLabel: l10n.hint_home_action,
+                            onAction: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const AddBookScreen(),
+                                ),
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 36),
+                          Text(
+                            l10n.no_books_found,
+                            style: TextStyle(color: V2Colors.textSecondary),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
                   return Center(child: Text(l10n.no_books_found));
                 }
                 final bundleBooks = <int, List<Book>>{};

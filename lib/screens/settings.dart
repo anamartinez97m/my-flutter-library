@@ -42,7 +42,14 @@ Color get _kChipSelected => V2Colors.chipSelected;
 Color get _kSub => V2Colors.textSecondary;
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  final String? initialExpandedSection;
+  final ValueChanged<int>? onSwitchTab;
+
+  const SettingsScreen({
+    super.key,
+    this.initialExpandedSection,
+    this.onSwitchTab,
+  });
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -54,6 +61,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // V2: track which sections are expanded (all collapsed by default)
   final Set<String> _v2ExpandedSections = {};
+  final Map<String, GlobalKey> _v2SectionKeys = {};
+
+  void _scrollToV2Section(String key) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _v2SectionKeys[key]?.currentContext;
+      if (!mounted || ctx == null) return;
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+        alignment: 0.1,
+      );
+    });
+  }
 
   // Reading Reminders state
   bool _readingReminderEnabled = false;
@@ -242,6 +263,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialExpandedSection != null) {
+      _v2ExpandedSections.add(widget.initialExpandedSection!);
+      _scrollToV2Section(widget.initialExpandedSection!);
+    }
     _loadEnabledFilters();
     _loadEnabledCardFields();
     _loadReadingReminderSettings();
@@ -2125,6 +2150,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       backgroundColor: _kV2Bg,
       body: SafeArea(
         child: CustomScrollView(
+          cacheExtent: 1200,
           slivers: [
             // Main content
             SliverPadding(
@@ -2136,11 +2162,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.school_outlined,
                     title: l10n.tutorial_title,
                     subtitle: l10n.tutorial_subtitle,
-                    onTap: () {
-                      Navigator.push(
+                    onTap: () async {
+                      final deepLink = await Navigator.push<TutorialDeepLink>(
                         context,
-                        MaterialPageRoute(builder: (_) => TutorialScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const TutorialScreen(),
+                        ),
                       );
+                      if (!mounted || deepLink == null) return;
+                      if (deepLink.settingsSection != null) {
+                        setState(() {
+                          _v2ExpandedSections
+                            ..clear()
+                            ..add(deepLink.settingsSection!);
+                        });
+                        _scrollToV2Section(deepLink.settingsSection!);
+                      } else if (deepLink.tabIndex != null) {
+                        widget.onSwitchTab?.call(deepLink.tabIndex!);
+                      }
                     },
                   ),
                   const SizedBox(height: 16),
@@ -2438,6 +2477,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }) {
     final isExpanded = _v2ExpandedSections.contains(key);
     return Column(
+      key: _v2SectionKeys.putIfAbsent(key, GlobalKey.new),
       children: [
         GestureDetector(
           onTap: () {

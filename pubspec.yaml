@@ -84,8 +84,6 @@ flutter:
   generate: true
 
   assets:
-    - assets/tutorial/get_started/
-    - assets/tutorial/complete/
     - assets/fonts/
 
 

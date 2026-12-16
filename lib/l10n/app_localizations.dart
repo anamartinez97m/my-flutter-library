@@ -7082,19 +7082,19 @@ abstract class AppLocalizations {
   /// No description provided for @tutorial_section_book_detail.
   ///
   /// In en, this message translates to:
-  /// **'Book Detail'**
+  /// **'Book Detail, Timer & Tandem'**
   String get tutorial_section_book_detail;
 
   /// No description provided for @tutorial_section_my_books.
   ///
   /// In en, this message translates to:
-  /// **'My Books'**
+  /// **'My Books: TBR, Lists & Clubs'**
   String get tutorial_section_my_books;
 
   /// No description provided for @tutorial_section_statistics.
   ///
   /// In en, this message translates to:
-  /// **'Statistics'**
+  /// **'Statistics & Year Summary'**
   String get tutorial_section_statistics;
 
   /// No description provided for @tutorial_section_book_competition.
@@ -7106,14 +7106,20 @@ abstract class AppLocalizations {
   /// No description provided for @tutorial_section_random.
   ///
   /// In en, this message translates to:
-  /// **'Random Screen'**
+  /// **'Random Picker'**
   String get tutorial_section_random;
 
   /// No description provided for @tutorial_section_settings.
   ///
   /// In en, this message translates to:
-  /// **'Settings'**
+  /// **'Settings & Cloud Sync'**
   String get tutorial_section_settings;
+
+  /// No description provided for @tutorial_section_import_export.
+  ///
+  /// In en, this message translates to:
+  /// **'Import & Export (CSV)'**
+  String get tutorial_section_import_export;
 
   /// No description provided for @tutorial_section_library_tools.
   ///
@@ -7130,61 +7136,67 @@ abstract class AppLocalizations {
   /// No description provided for @tutorial_desc_navigation.
   ///
   /// In en, this message translates to:
-  /// **'The Home screen is your main library view. Use the bottom navigation bar to switch between Home, Statistics, My Books, Random, and Settings. On Home, tap the + button to add a new book quickly, or tap the filter icon to sort and filter your library by status, format, language, and more. Use the search bar to find books by title, author, or ISBN.'**
+  /// **'Bottom tabs: switch between Home, Statistics, My Books, Random, and Settings.\nSearch & filters: search by title, author, or ISBN, and filter or sort by status, format, genre, saga, language, and more.\nQuick add: tap the + button on Home to add a book by barcode, ISBN, or manually.'**
   String get tutorial_desc_navigation;
 
   /// No description provided for @tutorial_desc_adding_books.
   ///
   /// In en, this message translates to:
-  /// **'Tap the + FAB on Home to open the Add Book form. Enter the ISBN and tap the search icon to auto-fill title, author, publisher, pages, language, cover, and description from Google Books or Open Library. You can also scan the barcode directly with the camera icon. When entering a saga name, select it from the suggestions to auto-fill the format saga field. Bundles (box sets) can be created by enabling the bundle toggle and linking individual books.'**
+  /// **'ISBN & barcode autofill: enter an ISBN or scan the barcode to fetch cover, title, author, publisher, pages, language, and description.\nSeries & genres: picking an existing saga or universe auto-fills its format and merges in series genres.\nBundles & release dates: toggle Bundle to link books in a box set, and set full or partial Release Dates (Year / Month / Day).'**
   String get tutorial_desc_adding_books;
 
   /// No description provided for @tutorial_desc_book_detail.
   ///
   /// In en, this message translates to:
-  /// **'Open any book to see its full detail screen. For books with a Started or Standby status, a progress bar is shown — tap it to update your reading progress by percentage or page number. Use the Start Reading, Mark as Finished, and Mark as Read buttons to change status. The reading sessions widget tracks each day you read and lets you log Did you read today? sessions. Tap the refresh icon to fetch updated cover and description from the internet.'**
+  /// **'Reading progress: tap the progress bar on Started or Standby books to update by page number or percentage.\nChronometer: time your reading sessions with the built-in timer; minimizing keeps it running and X lets you discard.\nTandem & Universe order: sync chapters across parallel books in Tandem Reading, or view and reorder a Saga Universe.\nWeighted ratings: score books across customizable criteria in Settings and refresh covers or descriptions anytime.'**
   String get tutorial_desc_book_detail;
 
   /// No description provided for @tutorial_desc_my_books.
   ///
   /// In en, this message translates to:
-  /// **'The My Books tab lets you browse your library from different angles: grouped by Author, Saga, Decade, or Year. The Saga view shows completion progress for each series (e.g. 2 / 3 for a trilogy). Tap any group to see the books inside. Use the saga completion detail screen to see exactly which books you have and which are missing.'**
+  /// **'Reading & Standby: switch between active and paused reads with live progress bars.\nTBR queue: line up your next reads and cap the queue size in Settings → Library Display.\nCustom Lists: group Books, Authors, Sagas, Genres, or Tropes with custom icons and share any list as a PNG cover grid.\nReading Clubs: track shared target finish dates and daily page goals.'**
   String get tutorial_desc_my_books;
 
   /// No description provided for @tutorial_desc_statistics.
   ///
   /// In en, this message translates to:
-  /// **'The Statistics tab gives you a full overview of your reading habits. The dashboard shows a total books card, your latest book, and four configurable Quick Stats tiles — long-press any tile to change the stat it shows. Tap any section card to open a carousel of charts: Reading Activity (books and pages per year), Library Breakdown (status, format, language, place), Top Rankings (authors, genres, publishers), Ratings & Pages, Sagas & Series, Reading Patterns (heatmap, streaks, seasonal reading), and Best Book Champions. Set yearly reading goals in the Reading Goals card.'**
+  /// **'Quick Stats: long-press any of the four dashboard tiles to swap the metric it displays.\nYear Summary: review your yearly highlights, top books, and reading breakdown, and export a shareable PNG recap.\nChart sections: explore Reading Activity, Library Breakdown, Top Rankings, Ratings & Pages, Sagas & Series, Reading Patterns, and Price Statistics.'**
   String get tutorial_desc_statistics;
 
   /// No description provided for @tutorial_desc_book_competition.
   ///
   /// In en, this message translates to:
-  /// **'The Book Competition feature runs a monthly tournament between your started books. Each month, vote for your favourite book from the current candidates. Winners advance through monthly, quarterly, semifinal, and yearly rounds. Access the competition from the Statistics section or the dedicated screen. Past years\' results are also available to review.'**
+  /// **'Monthly rounds: vote for your favourite book among each month\'s candidates.\nTournament bracket: winners advance through monthly, quarterly, semifinal, and yearly rounds.\nPast years: open the competition from Statistics to revisit previous years\' champions.'**
   String get tutorial_desc_book_competition;
 
   /// No description provided for @tutorial_desc_random.
   ///
   /// In en, this message translates to:
-  /// **'The Random screen picks a random book from your library based on your chosen filters. Shake or tap to get a suggestion when you\'re not sure what to read next. The Year Challenges section lets you set reading goals and track themed challenges throughout the year.'**
+  /// **'Select Books: pick specific books from your library and let the app choose one at random.\nFilters: narrow down by status, genre, language, pages, or TBR, then roll for a recommendation.\nMood discovery: when enabled, describe the vibe you want for tailored suggestions.'**
   String get tutorial_desc_random;
 
   /// No description provided for @tutorial_desc_settings.
   ///
   /// In en, this message translates to:
-  /// **'Settings is organized into collapsible sections. Appearance: choose Light, Dark, or System theme and customize your colour palette. Library Display: set TBR limits, configure which filters and card fields are shown on Home, and set the default sort order. Cloud Sync: back up your library to the cloud or restore from a previous backup, and configure automatic backup frequency. Import/Export: import from CSV (including Goodreads exports) or export your full library. Reading Reminders: set a daily notification to prompt you to log your reading.'**
+  /// **'Appearance & dates: pick from 4 palettes (Light, Dark, or System) and configure your Date Format and week start.\nLibrary Display & Customization: set TBR limits, Home filters and card fields, default sort, rating criteria, and dropdown values.\nCloud Sync: sign in with Google to back up or restore your library and configure automatic backup frequency.\nReading Reminders & Widgets: schedule daily reading notifications and keep your home screen widget updated.'**
   String get tutorial_desc_settings;
+
+  /// No description provided for @tutorial_desc_import_export.
+  ///
+  /// In en, this message translates to:
+  /// **'Goodreads & custom CSV import: bring in your existing library with column mapping and status translation.\nCSV export: export your full library anytime as a local CSV backup.'**
+  String get tutorial_desc_import_export;
 
   /// No description provided for @tutorial_desc_library_tools.
   ///
   /// In en, this message translates to:
-  /// **'Library Tools (found in Settings) contains three bulk-edit utilities. Assign Books to Value: pick a field and a value, then select which books to assign it to — useful for tagging many books at once. Fill Empty Fields Wizard: shows books with a specific field empty, grouped by author, with smart suggestions from peer books. Smart Suggestions: the app analyses your library for inconsistencies (e.g. books in the same saga with different format values) and proposes fixes that you can accept or reject one by one.'**
+  /// **'Assign Books to Value: pick a field and value, then bulk-tag multiple books at once.\nFill Empty Fields Wizard: fill missing fields grouped by author with suggestions from peer books.\nSmart Suggestions & CSV bulk edit: fix saga/format inconsistencies one by one or bulk-update prices and genres by Book ID.'**
   String get tutorial_desc_library_tools;
 
   /// No description provided for @tutorial_desc_dialogs.
   ///
   /// In en, this message translates to:
-  /// **'Several important dialogs and flows are available throughout the app. Quick Add: a minimal form accessible from Home for rapid book entry. Reading Club: log and track reading club sessions for a book. CSV Import: import books from a Goodreads export or a custom CSV file, with column mapping and status translation. Delete All Data: found in Settings, this permanently removes your entire library — a confirmation dialog is always shown before proceeding.'**
+  /// **'Reading sessions: log daily reading or use the chronometer directly from a book\'s detail screen.\nReading Clubs: attach a club name and target date to any book to track daily progress.\nDelete All Data: permanently clears your local library from Settings after confirmation.'**
   String get tutorial_desc_dialogs;
 
   /// No description provided for @new_session.
@@ -9126,6 +9138,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} books'**
   String year_summary_books_chip(int count);
+
+  /// No description provided for @onboarding_skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboarding_skip;
+
+  /// No description provided for @onboarding_back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get onboarding_back;
+
+  /// No description provided for @onboarding_slide1_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library, organized in seconds'**
+  String get onboarding_slide1_title;
+
+  /// No description provided for @onboarding_slide1_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcodes, search by ISBN, or add books manually — including sagas, bundles, and editions.'**
+  String get onboarding_slide1_desc;
+
+  /// No description provided for @onboarding_slide1_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-fill via ISBN'**
+  String get onboarding_slide1_badge;
+
+  /// No description provided for @onboarding_slide1_scan_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover, author, pages & saga fetched'**
+  String get onboarding_slide1_scan_sub;
+
+  /// No description provided for @onboarding_slide2_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Track progress & time your reads'**
+  String get onboarding_slide2_title;
+
+  /// No description provided for @onboarding_slide2_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Update by page or percentage, use the built-in chronometer, and sync chapters with Tandem Reading.'**
+  String get onboarding_slide2_desc;
+
+  /// No description provided for @onboarding_slide2_timer_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Chronometer'**
+  String get onboarding_slide2_timer_label;
+
+  /// No description provided for @onboarding_slide2_logged.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged today · 1h 12m'**
+  String get onboarding_slide2_logged;
+
+  /// No description provided for @onboarding_slide2_streak.
+  ///
+  /// In en, this message translates to:
+  /// **'12-day streak'**
+  String get onboarding_slide2_streak;
+
+  /// No description provided for @onboarding_slide3_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Curate, discover & recap'**
+  String get onboarding_slide3_title;
+
+  /// No description provided for @onboarding_slide3_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage custom lists, reading clubs, and TBR limits — then explore your stats and yearly recap.'**
+  String get onboarding_slide3_desc;
+
+  /// No description provided for @onboarding_slide3_tbr_title.
+  ///
+  /// In en, this message translates to:
+  /// **'TBR Queue'**
+  String get onboarding_slide3_tbr_title;
+
+  /// No description provided for @onboarding_slide3_tbr_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Cap your next reads'**
+  String get onboarding_slide3_tbr_sub;
+
+  /// No description provided for @onboarding_slide3_lists_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Lists'**
+  String get onboarding_slide3_lists_title;
+
+  /// No description provided for @onboarding_slide3_lists_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Share cover grids as PNG'**
+  String get onboarding_slide3_lists_sub;
+
+  /// No description provided for @onboarding_slide3_random_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Random Picker'**
+  String get onboarding_slide3_random_title;
+
+  /// No description provided for @onboarding_slide3_random_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick by books or filters'**
+  String get onboarding_slide3_random_sub;
+
+  /// No description provided for @onboarding_slide3_summary_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Year Summary'**
+  String get onboarding_slide3_summary_title;
+
+  /// No description provided for @onboarding_slide3_summary_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Charts & shareable recap'**
+  String get onboarding_slide3_summary_sub;
+
+  /// No description provided for @onboarding_slide4_theme_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get onboarding_slide4_theme_label;
+
+  /// No description provided for @onboarding_slide4_begin_label.
+  ///
+  /// In en, this message translates to:
+  /// **'How would you like to begin?'**
+  String get onboarding_slide4_begin_label;
+
+  /// No description provided for @onboarding_action_add_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first book'**
+  String get onboarding_action_add_title;
+
+  /// No description provided for @onboarding_action_add_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode, ISBN, or manual entry'**
+  String get onboarding_action_add_sub;
+
+  /// No description provided for @onboarding_action_import_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from Goodreads / CSV'**
+  String get onboarding_action_import_title;
+
+  /// No description provided for @onboarding_action_import_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring your existing library'**
+  String get onboarding_action_import_sub;
+
+  /// No description provided for @onboarding_action_backup_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Cloud Backup'**
+  String get onboarding_action_backup_title;
+
+  /// No description provided for @onboarding_action_backup_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google to sync'**
+  String get onboarding_action_backup_sub;
+
+  /// No description provided for @onboarding_go_to_library.
+  ///
+  /// In en, this message translates to:
+  /// **'Or go straight to my library'**
+  String get onboarding_go_to_library;
+
+  /// No description provided for @tutorial_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search topics (Goodreads, TBR, backup...)'**
+  String get tutorial_search_hint;
+
+  /// No description provided for @tutorial_matching_topics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 matching topic} other{{count} matching topics}}'**
+  String tutorial_matching_topics(int count);
+
+  /// No description provided for @tutorial_no_matches.
+  ///
+  /// In en, this message translates to:
+  /// **'No tutorial topics match \"{query}\"'**
+  String tutorial_no_matches(String query);
+
+  /// No description provided for @tutorial_replay_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Welcome Guide'**
+  String get tutorial_replay_title;
+
+  /// No description provided for @tutorial_replay_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View the 4-step intro again'**
+  String get tutorial_replay_subtitle;
+
+  /// No description provided for @tutorial_go_home.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Home'**
+  String get tutorial_go_home;
+
+  /// No description provided for @tutorial_go_add_book.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a book'**
+  String get tutorial_go_add_book;
+
+  /// No description provided for @tutorial_go_my_books.
+  ///
+  /// In en, this message translates to:
+  /// **'Open My Books'**
+  String get tutorial_go_my_books;
+
+  /// No description provided for @tutorial_go_statistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Statistics'**
+  String get tutorial_go_statistics;
+
+  /// No description provided for @tutorial_go_random.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Random'**
+  String get tutorial_go_random;
+
+  /// No description provided for @tutorial_go_cloud_sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Cloud Sync'**
+  String get tutorial_go_cloud_sync;
+
+  /// No description provided for @tutorial_go_import_export.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Import / Export'**
+  String get tutorial_go_import_export;
+
+  /// No description provided for @tutorial_go_library_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Library Tools'**
+  String get tutorial_go_library_tools;
+
+  /// No description provided for @hint_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Tip'**
+  String get hint_badge;
+
+  /// No description provided for @hint_got_it.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get hint_got_it;
+
+  /// No description provided for @hint_home_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Start building your library'**
+  String get hint_home_title;
+
+  /// No description provided for @hint_home_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to scan a barcode, auto-fill by ISBN, or add a book manually. You can also import a Goodreads CSV from Settings.'**
+  String get hint_home_body;
+
+  /// No description provided for @hint_home_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Add first book'**
+  String get hint_home_action;
+
+  /// No description provided for @hint_lists_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Organize with custom lists'**
+  String get hint_lists_title;
+
+  /// No description provided for @hint_lists_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Each list holds one type (Books, Authors, Sagas, Genres, or Tropes) with its own icon. Sort manually and share any list as a cover-grid PNG.'**
+  String get hint_lists_body;
+
+  /// No description provided for @hint_lists_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Create first list'**
+  String get hint_lists_action;
+
+  /// No description provided for @hint_tbr_title.
+  ///
+  /// In en, this message translates to:
+  /// **'How TBR works'**
+  String get hint_tbr_title;
+
+  /// No description provided for @hint_tbr_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag unread books as TBR from any book\'s detail screen to line up your next reads. Set a TBR limit in Settings → Library Display.'**
+  String get hint_tbr_body;
+
+  /// No description provided for @hint_clubs_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Track reading clubs'**
+  String get hint_clubs_title;
+
+  /// No description provided for @hint_clubs_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a book to a Reading Club from its detail screen with a target finish date to see your daily page goal here.'**
+  String get hint_clubs_body;
 }
 
 class _AppLocalizationsDelegate

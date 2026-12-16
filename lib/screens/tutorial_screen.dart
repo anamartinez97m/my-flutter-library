@@ -1,14 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:myrandomlibrary/config/v2_design_system.dart';
-import 'package:flutter/services.dart';
 import 'package:myrandomlibrary/l10n/app_localizations.dart';
+import 'package:myrandomlibrary/providers/role_provider.dart';
+import 'package:myrandomlibrary/screens/add_book.dart';
+import 'package:myrandomlibrary/screens/get_started_screen.dart';
+import 'package:provider/provider.dart';
 
-// ── v2 design tokens ─────────────────────────────────────────────────────────
-Color get _kBg => V2Colors.background;
-Color get _kPrimary => V2Colors.primary;
-Color get _kSub => V2Colors.textSecondary;
-Color get _kText => V2Colors.textPrimary;
-Color get _kBorder => V2Colors.border;
+/// Normalizes text for accent- and case-insensitive search (1-to-1 char mapping).
+String _normalizeTutorialSearch(String text) {
+  const accents = 'ÀÁÂÃÄÅàáâãäåÒÓÔÕÖØòóôõöøÈÉÊËèéêëÇçÌÍÎÏìíîïÙÚÛÜùúûüÿÑñ';
+  const withoutAccents =
+      'AAAAAAaaaaaaOOOOOOooooooEEEEeeeeCcIIIIiiiiUUUUuuuuyNn';
+
+  final lower = text.toLowerCase();
+  final buffer = StringBuffer();
+  for (int i = 0; i < lower.length; i++) {
+    final ch = lower[i];
+    final idx = accents.indexOf(ch);
+    buffer.write(idx >= 0 ? withoutAccents[idx] : ch);
+  }
+  return buffer.toString();
+}
+
+/// Deep-link destination returned to [SettingsScreen] when the user taps a
+/// "Go there" action inside [TutorialScreen].
+class TutorialDeepLink {
+  final int? tabIndex;
+  final String? settingsSection;
+
+  const TutorialDeepLink({this.tabIndex, this.settingsSection});
+}
 
 class TutorialScreen extends StatefulWidget {
   const TutorialScreen({super.key});
@@ -18,218 +39,108 @@ class TutorialScreen extends StatefulWidget {
 }
 
 class _TutorialScreenState extends State<TutorialScreen> {
-  Map<String, List<String>> _sectionImages = {};
-  bool _imagesLoaded = false;
-  late final List<ExpansibleController> _controllers;
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  String? _expandedKey;
 
-  static const List<_TutorialSection> _sections = [
+  static const List<_TutorialSection> _allSections = [
     _TutorialSection(
       key: 'navigation',
-      prefix: 'navigation_',
       icon: Icons.cottage_outlined,
-      titleKey: 'tutorial_section_navigation',
-      descKey: 'tutorial_desc_navigation',
+      deepLink: TutorialDeepLink(tabIndex: 0),
     ),
     _TutorialSection(
       key: 'adding_books',
-      prefix: 'adding_books_',
       icon: Icons.add_circle_outline,
-      titleKey: 'tutorial_section_adding_books',
-      descKey: 'tutorial_desc_adding_books',
-    ),
-    _TutorialSection(
-      key: 'book_detail',
-      prefix: 'book_detail_',
-      icon: Icons.menu_book_outlined,
-      titleKey: 'tutorial_section_book_detail',
-      descKey: 'tutorial_desc_book_detail',
+      opensAddBook: true,
     ),
     _TutorialSection(
       key: 'my_books',
-      prefix: 'my_books_',
       icon: Icons.bookmark_outline,
-      titleKey: 'tutorial_section_my_books',
-      descKey: 'tutorial_desc_my_books',
+      deepLink: TutorialDeepLink(tabIndex: 2),
     ),
+    _TutorialSection(key: 'book_detail', icon: Icons.menu_book_outlined),
     _TutorialSection(
       key: 'statistics',
-      prefix: 'statistics_',
-      icon: Icons.donut_large_outlined,
-      titleKey: 'tutorial_section_statistics',
-      descKey: 'tutorial_desc_statistics',
+      icon: Icons.bar_chart_outlined,
+      deepLink: TutorialDeepLink(tabIndex: 1),
     ),
     _TutorialSection(
       key: 'book_competition',
-      prefix: 'book_competition_',
       icon: Icons.emoji_events_outlined,
-      titleKey: 'tutorial_section_book_competition',
-      descKey: 'tutorial_desc_book_competition',
+      deepLink: TutorialDeepLink(tabIndex: 1),
     ),
     _TutorialSection(
       key: 'random',
-      prefix: 'random_',
       icon: Icons.shuffle_outlined,
-      titleKey: 'tutorial_section_random',
-      descKey: 'tutorial_desc_random',
+      deepLink: TutorialDeepLink(tabIndex: 3),
     ),
     _TutorialSection(
       key: 'settings',
-      prefix: 'settings_',
-      icon: Icons.settings_outlined,
-      titleKey: 'tutorial_section_settings',
-      descKey: 'tutorial_desc_settings',
+      icon: Icons.cloud_outlined,
+      deepLink: TutorialDeepLink(settingsSection: 'cloud_sync'),
+    ),
+    _TutorialSection(
+      key: 'import_export',
+      icon: Icons.import_export_rounded,
+      deepLink: TutorialDeepLink(settingsSection: 'import_export'),
     ),
     _TutorialSection(
       key: 'library_tools',
-      prefix: 'library_tools_',
       icon: Icons.build_outlined,
-      titleKey: 'tutorial_section_library_tools',
-      descKey: 'tutorial_desc_library_tools',
+      adminOnly: true,
+      deepLink: TutorialDeepLink(settingsSection: 'library_tools'),
     ),
-    _TutorialSection(
-      key: 'dialogs',
-      prefix: 'dialogs_',
-      icon: Icons.chat_bubble_outline,
-      titleKey: 'tutorial_section_dialogs',
-      descKey: 'tutorial_desc_dialogs',
-    ),
+    _TutorialSection(key: 'dialogs', icon: Icons.chat_bubble_outline),
   ];
 
   @override
-  void initState() {
-    super.initState();
-    _controllers = List.generate(
-      _sections.length,
-      (_) => ExpansibleController(),
-    );
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadImages());
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
-  Future<void> _loadImages() async {
-    final manifest = await AssetManifest.loadFromAssetBundle(
-      DefaultAssetBundle.of(context),
+  Future<void> _replayOnboarding() async {
+    final result = await Navigator.of(context).push<OnboardingStartAction>(
+      MaterialPageRoute(builder: (_) => const GetStartedScreen(isReplay: true)),
     );
-    final allPaths =
-        manifest
-            .listAssets()
-            .where((k) => k.startsWith('assets/tutorial/complete/'))
-            .toList()
-          ..sort();
-
-    final Map<String, List<String>> result = {};
-    for (final section in _sections) {
-      result[section.key] =
-          allPaths
-              .where((p) => p.split('/').last.startsWith(section.prefix))
-              .toList();
+    if (!mounted || result == null || result == OnboardingStartAction.none) {
+      return;
     }
-
-    if (mounted) {
-      setState(() {
-        _sectionImages = result;
-        _imagesLoaded = true;
-      });
+    switch (result) {
+      case OnboardingStartAction.addBook:
+        await Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const AddBookScreen()));
+      case OnboardingStartAction.importCsv:
+        Navigator.of(
+          context,
+        ).pop(const TutorialDeepLink(settingsSection: 'import_export'));
+      case OnboardingStartAction.restoreBackup:
+        Navigator.of(
+          context,
+        ).pop(const TutorialDeepLink(settingsSection: 'cloud_sync'));
+      case OnboardingStartAction.goToLibrary:
+        Navigator.of(context).pop(const TutorialDeepLink(tabIndex: 0));
+      case OnboardingStartAction.none:
+        break;
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return _buildV2(context);
+  void _handleSectionAction(_TutorialSection section) {
+    if (section.opensAddBook) {
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const AddBookScreen()));
+      return;
+    }
+    if (section.deepLink != null) {
+      Navigator.of(context).pop(section.deepLink);
+    }
   }
 
-  Widget _buildV2(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return Scaffold(
-      backgroundColor: _kBg,
-      appBar: AppBar(
-        backgroundColor: _kBg,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: _kPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          l10n.tutorial_title,
-          style: TextStyle(
-            fontFamily: V2Typography.family,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            color: _kPrimary,
-            letterSpacing: -0.5,
-          ),
-        ),
-        centerTitle: true,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: _kBorder.withValues(alpha: 0.5)),
-        ),
-      ),
-      body: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 50),
-        itemCount: _sections.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final section = _sections[index];
-          final images =
-              _imagesLoaded ? (_sectionImages[section.key] ?? []) : [];
-          return _TutorialSectionCard(
-            section: section,
-            images: images,
-            l10n: l10n,
-            controller: _controllers[index],
-            onExpansionChanged: (expanded) {
-              if (expanded) {
-                for (int i = 0; i < _controllers.length; i++) {
-                  if (i != index) {
-                    try {
-                      _controllers[i].collapse();
-                    } catch (_) {}
-                  }
-                }
-              }
-            },
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _TutorialSection {
-  final String key;
-  final String prefix;
-  final IconData icon;
-  final String titleKey;
-  final String descKey;
-
-  const _TutorialSection({
-    required this.key,
-    required this.prefix,
-    required this.icon,
-    required this.titleKey,
-    required this.descKey,
-  });
-}
-
-class _TutorialSectionCard extends StatelessWidget {
-  final _TutorialSection section;
-  final List<dynamic> images;
-  final AppLocalizations l10n;
-  final ExpansibleController? controller;
-  final ValueChanged<bool>? onExpansionChanged;
-
-  const _TutorialSectionCard({
-    required this.section,
-    required this.images,
-    required this.l10n,
-    this.controller,
-    this.onExpansionChanged,
-  });
-
-  String _getTitle(AppLocalizations l10n) {
-    switch (section.key) {
+  String _getTitle(AppLocalizations l10n, String key) {
+    switch (key) {
       case 'navigation':
         return l10n.tutorial_section_navigation;
       case 'adding_books':
@@ -246,255 +157,572 @@ class _TutorialSectionCard extends StatelessWidget {
         return l10n.tutorial_section_random;
       case 'settings':
         return l10n.tutorial_section_settings;
+      case 'import_export':
+        return l10n.tutorial_section_import_export;
       case 'library_tools':
         return l10n.tutorial_section_library_tools;
       case 'dialogs':
         return l10n.tutorial_section_dialogs;
       default:
-        return section.key;
+        return key;
     }
   }
 
-  String _getDescription(AppLocalizations l10n) {
-    switch (section.key) {
+  List<String> _getBullets(
+    AppLocalizations l10n,
+    String key, {
+    required bool isAdmin,
+  }) {
+    final raw = switch (key) {
+      'navigation' => l10n.tutorial_desc_navigation,
+      'adding_books' => l10n.tutorial_desc_adding_books,
+      'book_detail' => l10n.tutorial_desc_book_detail,
+      'my_books' => l10n.tutorial_desc_my_books,
+      'statistics' => l10n.tutorial_desc_statistics,
+      'book_competition' => l10n.tutorial_desc_book_competition,
+      'random' => l10n.tutorial_desc_random,
+      'settings' => l10n.tutorial_desc_settings,
+      'import_export' => l10n.tutorial_desc_import_export,
+      'library_tools' => l10n.tutorial_desc_library_tools,
+      'dialogs' => l10n.tutorial_desc_dialogs,
+      _ => '',
+    };
+    final lines =
+        raw
+            .split('\n')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+    if (key == 'random' && !isAdmin && lines.length > 2) {
+      return lines.sublist(0, 2);
+    }
+    return lines;
+  }
+
+  String? _getActionLabel(AppLocalizations l10n, String key) {
+    switch (key) {
       case 'navigation':
-        return l10n.tutorial_desc_navigation;
+        return l10n.tutorial_go_home;
       case 'adding_books':
-        return l10n.tutorial_desc_adding_books;
-      case 'book_detail':
-        return l10n.tutorial_desc_book_detail;
+        return l10n.tutorial_go_add_book;
       case 'my_books':
-        return l10n.tutorial_desc_my_books;
+        return l10n.tutorial_go_my_books;
       case 'statistics':
-        return l10n.tutorial_desc_statistics;
       case 'book_competition':
-        return l10n.tutorial_desc_book_competition;
+        return l10n.tutorial_go_statistics;
       case 'random':
-        return l10n.tutorial_desc_random;
+        return l10n.tutorial_go_random;
       case 'settings':
-        return l10n.tutorial_desc_settings;
+        return l10n.tutorial_go_cloud_sync;
+      case 'import_export':
+        return l10n.tutorial_go_import_export;
       case 'library_tools':
-        return l10n.tutorial_desc_library_tools;
-      case 'dialogs':
-        return l10n.tutorial_desc_dialogs;
+        return l10n.tutorial_go_library_tools;
       default:
-        return '';
+        return null;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final title = _getTitle(l10n);
-    final description = _getDescription(l10n);
+    final l10n = AppLocalizations.of(context)!;
+    bool isAdmin = false;
+    try {
+      isAdmin = context.watch<RoleProvider>().isAdmin;
+    } catch (_) {
+      isAdmin = false;
+    }
 
+    final trimmedQuery = _query.trim();
+    final normalizedQuery = _normalizeTutorialSearch(trimmedQuery);
+    final isSearching = normalizedQuery.isNotEmpty;
+
+    final visibleSections =
+        _allSections.where((section) {
+          if (section.adminOnly && !isAdmin) return false;
+          if (!isSearching) return true;
+          final title = _normalizeTutorialSearch(_getTitle(l10n, section.key));
+          if (title.contains(normalizedQuery)) return true;
+          final bullets = _getBullets(l10n, section.key, isAdmin: isAdmin);
+          return bullets.any(
+            (b) => _normalizeTutorialSearch(b).contains(normalizedQuery),
+          );
+        }).toList();
+
+    return Scaffold(
+      backgroundColor: V2Colors.background,
+      appBar: AppBar(
+        backgroundColor: V2Colors.background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: V2Colors.primary),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          l10n.tutorial_title,
+          style: TextStyle(
+            fontFamily: V2Typography.family,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: V2Colors.primary,
+            letterSpacing: -0.5,
+          ),
+        ),
+        centerTitle: true,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(
+            height: 1,
+            color: V2Colors.border.withValues(alpha: 0.5),
+          ),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 48),
+        children: [
+          _buildSearchBar(l10n),
+          const SizedBox(height: 12),
+          if (!isSearching) ...[
+            _buildReplayCard(l10n),
+            const SizedBox(height: 14),
+          ] else ...[
+            Padding(
+              padding: const EdgeInsets.only(left: 2, bottom: 10),
+              child: Text(
+                l10n.tutorial_matching_topics(visibleSections.length),
+                style: TextStyle(
+                  fontFamily: V2Typography.family,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: V2Colors.textMuted,
+                ),
+              ),
+            ),
+          ],
+          if (visibleSections.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.search_off_rounded,
+                    size: 40,
+                    color: V2Colors.textMuted,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.tutorial_no_matches(trimmedQuery),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: V2Typography.family,
+                      fontSize: 14,
+                      color: V2Colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            for (int i = 0; i < visibleSections.length; i++) ...[
+              if (i > 0) const SizedBox(height: 12),
+              _TutorialSectionCard(
+                section: visibleSections[i],
+                title: _getTitle(l10n, visibleSections[i].key),
+                bullets: _getBullets(
+                  l10n,
+                  visibleSections[i].key,
+                  isAdmin: isAdmin,
+                ),
+                actionLabel: _getActionLabel(l10n, visibleSections[i].key),
+                highlightQuery: normalizedQuery,
+                isExpanded:
+                    isSearching || _expandedKey == visibleSections[i].key,
+                onToggle: () {
+                  if (isSearching) return;
+                  setState(() {
+                    _expandedKey =
+                        _expandedKey == visibleSections[i].key
+                            ? null
+                            : visibleSections[i].key;
+                  });
+                },
+                onAction: () => _handleSectionAction(visibleSections[i]),
+              ),
+            ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSearchBar(AppLocalizations l10n) {
+    return TextField(
+      controller: _searchController,
+      onChanged: (value) => setState(() => _query = value),
+      style: TextStyle(
+        fontFamily: V2Typography.family,
+        fontSize: 14,
+        color: V2Colors.textPrimary,
+      ),
+      decoration: InputDecoration(
+        hintText: l10n.tutorial_search_hint,
+        hintStyle: TextStyle(
+          fontFamily: V2Typography.family,
+          fontSize: 13.5,
+          color: V2Colors.textMuted,
+        ),
+        prefixIcon: Icon(
+          Icons.search_rounded,
+          color: _query.isNotEmpty ? V2Colors.primary : V2Colors.textMuted,
+          size: 20,
+        ),
+        suffixIcon:
+            _query.isNotEmpty
+                ? IconButton(
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 18,
+                    color: V2Colors.textMuted,
+                  ),
+                  onPressed: () {
+                    _searchController.clear();
+                    setState(() => _query = '');
+                  },
+                )
+                : null,
+        filled: true,
+        fillColor: V2Colors.searchBackground,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: V2Colors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: V2Colors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: V2Colors.primary, width: 1.4),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReplayCard(AppLocalizations l10n) {
+    return Material(
+      color: V2Colors.surface,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: _replayOnboarding,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: V2Colors.border),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: V2Colors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.replay_rounded,
+                  color: V2Colors.primary,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.tutorial_replay_title,
+                      style: TextStyle(
+                        fontFamily: V2Typography.family,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: V2Colors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.tutorial_replay_subtitle,
+                      style: TextStyle(
+                        fontFamily: V2Typography.family,
+                        fontSize: 12,
+                        color: V2Colors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: V2Colors.textMuted,
+                size: 20,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TutorialSection {
+  final String key;
+  final IconData icon;
+  final bool adminOnly;
+  final bool opensAddBook;
+  final TutorialDeepLink? deepLink;
+
+  const _TutorialSection({
+    required this.key,
+    required this.icon,
+    this.adminOnly = false,
+    this.opensAddBook = false,
+    this.deepLink,
+  });
+}
+
+class _TutorialSectionCard extends StatelessWidget {
+  final _TutorialSection section;
+  final String title;
+  final List<String> bullets;
+  final String? actionLabel;
+  final String highlightQuery;
+  final bool isExpanded;
+  final VoidCallback onToggle;
+  final VoidCallback onAction;
+
+  const _TutorialSectionCard({
+    required this.section,
+    required this.title,
+    required this.bullets,
+    required this.actionLabel,
+    required this.highlightQuery,
+    required this.isExpanded,
+    required this.onToggle,
+    required this.onAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         color: V2Colors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: V2Colors.borderStrong.withValues(alpha: .1)),
+        border: Border.all(
+          color:
+              isExpanded
+                  ? V2Colors.border
+                  : V2Colors.borderStrong.withValues(alpha: 0.1),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
             blurRadius: 6,
-            offset: Offset(0, 4),
+            offset: Offset(0, 3),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: ExpansionTile(
-          controller: controller,
-          onExpansionChanged: onExpansionChanged,
-          collapsedBackgroundColor: V2Colors.surface,
-          backgroundColor: V2Colors.surface,
-          iconColor: _kPrimary,
-          collapsedIconColor: _kSub,
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: _kPrimary.withValues(alpha: 0.06),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(section.icon, color: _kPrimary, size: 20),
-          ),
-          title: Text(
-            title,
-            style: TextStyle(
-              fontFamily: V2Typography.family,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: _kText,
-            ),
-          ),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                description,
-                style: TextStyle(
-                  fontFamily: V2Typography.family,
-                  fontSize: 14,
-                  color: _kSub,
-                  height: 1.4,
-                ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            onTap: onToggle,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              child: Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: V2Colors.primary.withValues(alpha: 0.08),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      section.icon,
+                      color: V2Colors.primary,
+                      size: 19,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildHighlightedText(
+                      title,
+                      baseStyle: TextStyle(
+                        fontFamily: V2Typography.family,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: V2Colors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    isExpanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    color: isExpanded ? V2Colors.primary : V2Colors.textMuted,
+                  ),
+                ],
               ),
             ),
-            if (images.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 180,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: images.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final path = images[index] as String;
-                    return GestureDetector(
-                      onTap: () => _openFullScreen(context, images, index),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: AspectRatio(
-                          aspectRatio: 9 / 16,
-                          child: Image.asset(
-                            path,
-                            fit: BoxFit.cover,
-                            errorBuilder:
-                                (_, __, ___) => Container(
-                                  color: V2Colors.chip,
-                                  child: Icon(
-                                    Icons.image_not_supported_outlined,
-                                    color: _kSub,
-                                  ),
-                                ),
-                          ),
+          ),
+          if (isExpanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final bullet in bullets) ...[
+                    _buildBulletRow(bullet),
+                    const SizedBox(height: 8),
+                  ],
+                  if (actionLabel != null) ...[
+                    const SizedBox(height: 4),
+                    TextButton.icon(
+                      onPressed: onAction,
+                      icon: Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 15,
+                        color: V2Colors.primary,
+                      ),
+                      iconAlignment: IconAlignment.end,
+                      label: Text(
+                        actionLabel!,
+                        style: TextStyle(
+                          fontFamily: V2Typography.family,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: V2Colors.primary,
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _openFullScreen(
-    BuildContext context,
-    List<dynamic> images,
-    int initialIndex,
-  ) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder:
-            (_) => _FullScreenImageViewer(
-              images: images.cast<String>(),
-              initialIndex: initialIndex,
-            ),
-      ),
-    );
-  }
-}
-
-class _FullScreenImageViewer extends StatefulWidget {
-  final List<String> images;
-  final int initialIndex;
-
-  const _FullScreenImageViewer({
-    required this.images,
-    required this.initialIndex,
-  });
-
-  @override
-  State<_FullScreenImageViewer> createState() => _FullScreenImageViewerState();
-}
-
-class _FullScreenImageViewerState extends State<_FullScreenImageViewer> {
-  late int _currentIndex;
-  late PageController _pageController;
-
-  @override
-  void initState() {
-    super.initState();
-    _currentIndex = widget.initialIndex;
-    _pageController = PageController(initialPage: widget.initialIndex);
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: V2Colors.onPrimary,
-        title: Text(
-          '${_currentIndex + 1} / ${widget.images.length}',
-          style: TextStyle(color: V2Colors.onPrimary),
-        ),
-      ),
-      body: Stack(
-        children: [
-          PageView.builder(
-            controller: _pageController,
-            itemCount: widget.images.length,
-            onPageChanged: (i) => setState(() => _currentIndex = i),
-            itemBuilder: (context, index) {
-              return InteractiveViewer(
-                panEnabled: false,
-                minScale: 0.5,
-                maxScale: 4.0,
-                child: Center(
-                  child: Image.asset(
-                    widget.images[index],
-                    fit: BoxFit.contain,
-                    errorBuilder:
-                        (_, __, ___) => Center(
-                          child: Icon(
-                            Icons.image_not_supported_outlined,
-                            size: 64,
-                            color: colorScheme.outlineVariant,
-                          ),
+                      style: TextButton.styleFrom(
+                        backgroundColor: V2Colors.chip,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
                         ),
-                  ),
-                ),
-              );
-            },
-          ),
-          if (widget.images.length > 1)
-            Positioned(
-              bottom: 24,
-              left: 0,
-              right: 0,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(widget.images.length, (index) {
-                  final isActive = index == _currentIndex;
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    width: isActive ? 16 : 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: isActive ? V2Colors.surface : Colors.white38,
-                      borderRadius: BorderRadius.circular(3),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
                     ),
-                  );
-                }),
+                  ],
+                ],
               ),
             ),
         ],
       ),
     );
+  }
+
+  Widget _buildBulletRow(String text) {
+    final colonIndex = text.indexOf(':');
+    final hasLeadIn = colonIndex > 0 && colonIndex <= 38;
+    final bodyStyle = TextStyle(
+      fontFamily: V2Typography.family,
+      fontSize: 13.5,
+      color: V2Colors.textSecondary,
+      height: 1.42,
+    );
+    final leadStyle = bodyStyle.copyWith(
+      fontWeight: FontWeight.w700,
+      color: V2Colors.textPrimary,
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 7, right: 9),
+          child: Container(
+            width: 5,
+            height: 5,
+            decoration: BoxDecoration(
+              color: V2Colors.secondary,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+        Expanded(
+          child:
+              hasLeadIn
+                  ? Text.rich(
+                    TextSpan(
+                      children: [
+                        ..._highlightSpans(
+                          text.substring(0, colonIndex + 1),
+                          leadStyle,
+                        ),
+                        ..._highlightSpans(
+                          text.substring(colonIndex + 1),
+                          bodyStyle,
+                        ),
+                      ],
+                    ),
+                  )
+                  : _buildHighlightedText(text, baseStyle: bodyStyle),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHighlightedText(String text, {required TextStyle baseStyle}) {
+    if (highlightQuery.isEmpty) {
+      return Text(text, style: baseStyle);
+    }
+    return Text.rich(TextSpan(children: _highlightSpans(text, baseStyle)));
+  }
+
+  List<TextSpan> _highlightSpans(String text, TextStyle baseStyle) {
+    if (highlightQuery.isEmpty) {
+      return [TextSpan(text: text, style: baseStyle)];
+    }
+    final normalizedText = _normalizeTutorialSearch(text);
+    final spans = <TextSpan>[];
+    int start = 0;
+    while (true) {
+      final index = normalizedText.indexOf(highlightQuery, start);
+      if (index < 0) {
+        if (start < text.length) {
+          spans.add(TextSpan(text: text.substring(start), style: baseStyle));
+        }
+        break;
+      }
+      if (index > start) {
+        spans.add(
+          TextSpan(text: text.substring(start, index), style: baseStyle),
+        );
+      }
+      final end = (index + highlightQuery.length).clamp(index, text.length);
+      spans.add(
+        TextSpan(
+          text: text.substring(index, end),
+          style: baseStyle.copyWith(
+            backgroundColor: V2Colors.rating.withValues(alpha: 0.25),
+            color: V2Colors.textPrimary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      );
+      start = end;
+    }
+    return spans;
   }
 }

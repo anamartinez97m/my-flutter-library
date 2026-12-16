@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:myrandomlibrary/config/v2_design_system.dart';
 import 'package:myrandomlibrary/l10n/app_localizations.dart';
+import 'package:myrandomlibrary/screens/add_book.dart';
 import 'package:myrandomlibrary/screens/new_ui/new_home_screen.dart';
 import 'package:myrandomlibrary/screens/new_ui/new_my_books_screen.dart';
 import 'package:myrandomlibrary/screens/new_ui/new_random_screen.dart';
@@ -22,22 +23,39 @@ import 'package:myrandomlibrary/services/app_update_service.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 
 class NewNavigationScreen extends StatefulWidget {
-  const NewNavigationScreen({super.key});
+  final int initialIndex;
+  final String? initialSettingsSection;
+  final bool openAddBookOnLaunch;
+
+  const NewNavigationScreen({
+    super.key,
+    this.initialIndex = 0,
+    this.initialSettingsSection,
+    this.openAddBookOnLaunch = false,
+  });
 
   @override
   State<NewNavigationScreen> createState() => _NewNavigationScreenState();
 }
 
 class _NewNavigationScreenState extends State<NewNavigationScreen> {
-  int _selectedIndex = 0;
+  late int _selectedIndex;
+  String? _pendingSettingsSection;
   VoidCallback? _clearHomeSearch;
   final AppUpdateService _appUpdateService = AppUpdateService();
 
   @override
   void initState() {
     super.initState();
+    _selectedIndex = widget.initialIndex;
+    _pendingSettingsSection = widget.initialSettingsSection;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkForAppUpdate();
+      if (widget.openAddBookOnLaunch && mounted) {
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const AddBookScreen()));
+      }
     });
   }
 
@@ -86,6 +104,9 @@ class _NewNavigationScreenState extends State<NewNavigationScreen> {
 
   void switchToTab(int index) {
     setState(() {
+      if (_selectedIndex == 4 && index != 4) {
+        _pendingSettingsSection = null;
+      }
       _selectedIndex = index;
     });
   }
@@ -99,7 +120,10 @@ class _NewNavigationScreenState extends State<NewNavigationScreen> {
     const StatisticsScreen(),
     const NewMyBooksScreen(),
     const NewRandomScreen(),
-    const SettingsScreen(),
+    SettingsScreen(
+      initialExpandedSection: _pendingSettingsSection,
+      onSwitchTab: switchToTab,
+    ),
   ];
 
   @override
@@ -146,6 +170,9 @@ class _NewNavigationScreenState extends State<NewNavigationScreen> {
       onPopInvokedWithResult: (bool didPop, dynamic result) {
         if (!didPop && _selectedIndex != 0) {
           setState(() {
+            if (_selectedIndex == 4) {
+              _pendingSettingsSection = null;
+            }
             _selectedIndex = 0;
           });
         }
@@ -186,6 +213,9 @@ class _NewNavigationScreenState extends State<NewNavigationScreen> {
                     _clearHomeSearch?.call();
                   }
                   setState(() {
+                    if (_selectedIndex == 4 && index != 4) {
+                      _pendingSettingsSection = null;
+                    }
                     _selectedIndex = index;
                   });
                 },
