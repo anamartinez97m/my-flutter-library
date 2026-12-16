@@ -7,7 +7,13 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Action chosen on the final onboarding slide.
-enum OnboardingStartAction { none, addBook, importCsv, restoreBackup }
+enum OnboardingStartAction {
+  none,
+  addBook,
+  importCsv,
+  restoreBackup,
+  goToLibrary,
+}
 
 class GetStartedScreen extends StatefulWidget {
   final bool isReplay;
@@ -50,6 +56,7 @@ class _GetStartedScreenState extends State<GetStartedScreen> {
       case OnboardingStartAction.restoreBackup:
         initialIndex = 4;
         initialSettingsSection = 'cloud_sync';
+      case OnboardingStartAction.goToLibrary:
       case OnboardingStartAction.none:
         break;
     }
@@ -909,7 +916,9 @@ class _GetStartedScreenState extends State<GetStartedScreen> {
               ),
               const SizedBox(height: 12),
               TextButton(
-                onPressed: () => _completeOnboarding(),
+                onPressed:
+                    () =>
+                        _completeOnboarding(OnboardingStartAction.goToLibrary),
                 style: TextButton.styleFrom(
                   foregroundColor: V2Colors.textMuted,
                 ),

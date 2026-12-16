@@ -104,6 +104,8 @@ class _TutorialScreenState extends State<TutorialScreen> {
         Navigator.of(
           context,
         ).pop(const TutorialDeepLink(settingsSection: 'cloud_sync'));
+      case OnboardingStartAction.goToLibrary:
+        Navigator.of(context).pop(const TutorialDeepLink(tabIndex: 0));
       case OnboardingStartAction.none:
         break;
     }
