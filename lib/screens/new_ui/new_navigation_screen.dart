@@ -40,6 +40,7 @@ class NewNavigationScreen extends StatefulWidget {
 
 class _NewNavigationScreenState extends State<NewNavigationScreen> {
   late int _selectedIndex;
+  String? _pendingSettingsSection;
   VoidCallback? _clearHomeSearch;
   final AppUpdateService _appUpdateService = AppUpdateService();
 
@@ -47,6 +48,7 @@ class _NewNavigationScreenState extends State<NewNavigationScreen> {
   void initState() {
     super.initState();
     _selectedIndex = widget.initialIndex;
+    _pendingSettingsSection = widget.initialSettingsSection;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkForAppUpdate();
       if (widget.openAddBookOnLaunch && mounted) {
@@ -102,6 +104,9 @@ class _NewNavigationScreenState extends State<NewNavigationScreen> {
 
   void switchToTab(int index) {
     setState(() {
+      if (_selectedIndex == 4 && index != 4) {
+        _pendingSettingsSection = null;
+      }
       _selectedIndex = index;
     });
   }
@@ -116,7 +121,7 @@ class _NewNavigationScreenState extends State<NewNavigationScreen> {
     const NewMyBooksScreen(),
     const NewRandomScreen(),
     SettingsScreen(
-      initialExpandedSection: widget.initialSettingsSection,
+      initialExpandedSection: _pendingSettingsSection,
       onSwitchTab: switchToTab,
     ),
   ];
@@ -165,6 +170,9 @@ class _NewNavigationScreenState extends State<NewNavigationScreen> {
       onPopInvokedWithResult: (bool didPop, dynamic result) {
         if (!didPop && _selectedIndex != 0) {
           setState(() {
+            if (_selectedIndex == 4) {
+              _pendingSettingsSection = null;
+            }
             _selectedIndex = 0;
           });
         }
@@ -205,6 +213,9 @@ class _NewNavigationScreenState extends State<NewNavigationScreen> {
                     _clearHomeSearch?.call();
                   }
                   setState(() {
+                    if (_selectedIndex == 4 && index != 4) {
+                      _pendingSettingsSection = null;
+                    }
                     _selectedIndex = index;
                   });
                 },
