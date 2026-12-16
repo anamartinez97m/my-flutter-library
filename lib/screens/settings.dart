@@ -61,6 +61,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // V2: track which sections are expanded (all collapsed by default)
   final Set<String> _v2ExpandedSections = {};
+  final Map<String, GlobalKey> _v2SectionKeys = {};
+
+  void _scrollToV2Section(String key) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _v2SectionKeys[key]?.currentContext;
+      if (!mounted || ctx == null) return;
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+        alignment: 0.1,
+      );
+    });
+  }
 
   // Reading Reminders state
   bool _readingReminderEnabled = false;
@@ -251,6 +265,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     if (widget.initialExpandedSection != null) {
       _v2ExpandedSections.add(widget.initialExpandedSection!);
+      _scrollToV2Section(widget.initialExpandedSection!);
     }
     _loadEnabledFilters();
     _loadEnabledCardFields();
@@ -2135,6 +2150,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       backgroundColor: _kV2Bg,
       body: SafeArea(
         child: CustomScrollView(
+          cacheExtent: 1200,
           slivers: [
             // Main content
             SliverPadding(
@@ -2160,6 +2176,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ..clear()
                             ..add(deepLink.settingsSection!);
                         });
+                        _scrollToV2Section(deepLink.settingsSection!);
                       } else if (deepLink.tabIndex != null) {
                         widget.onSwitchTab?.call(deepLink.tabIndex!);
                       }
@@ -2460,6 +2477,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }) {
     final isExpanded = _v2ExpandedSections.contains(key);
     return Column(
+      key: _v2SectionKeys.putIfAbsent(key, GlobalKey.new),
       children: [
         GestureDetector(
           onTap: () {
