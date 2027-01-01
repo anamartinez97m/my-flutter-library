@@ -50,6 +50,11 @@ class _BooksByYearScreenState extends State<BooksByYearScreen> {
     final db = await DatabaseHelper.instance.database;
     final repository = BookRepository(db);
     final years = await repository.getYearsWithReadBooks();
+    final currentYear = DateTime.now().year;
+    if (!years.contains(currentYear)) {
+      years.add(currentYear);
+      years.sort((a, b) => b.compareTo(a));
+    }
 
     // Load book counts for all years
     for (var year in years) {
