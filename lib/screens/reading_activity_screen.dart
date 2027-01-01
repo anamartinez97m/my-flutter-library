@@ -139,24 +139,28 @@ class _ReadingActivityScreenState extends State<ReadingActivityScreen>
     }
   }
 
+  List<int> _monthlyHeatmapYears() {
+    final currentYear = DateTime.now().year;
+    final years =
+        {...widget.monthlyHeatmap.keys, currentYear}.toList()
+          ..sort((a, b) => b.compareTo(a));
+    return years;
+  }
+
+  List<int> _dailyHeatmapYears() {
+    final currentYear = DateTime.now().year;
+    final years =
+        {...widget.dailyHeatmap.keys, currentYear}.toList()
+          ..sort((a, b) => b.compareTo(a));
+    return years;
+  }
+
   void _initializeMonthlyYear() {
-    if (widget.monthlyHeatmap.isNotEmpty) {
-      final sortedYears =
-          widget.monthlyHeatmap.keys.toList()..sort((a, b) => b.compareTo(a));
-      _monthlySelectedYear = sortedYears.first;
-    } else {
-      _monthlySelectedYear = DateTime.now().year;
-    }
+    _monthlySelectedYear = _monthlyHeatmapYears().first;
   }
 
   void _initializeDailyYear() {
-    if (widget.dailyHeatmap.isNotEmpty) {
-      final sortedYears =
-          widget.dailyHeatmap.keys.toList()..sort((a, b) => b.compareTo(a));
-      _dailySelectedYear = sortedYears.first;
-    } else {
-      _dailySelectedYear = DateTime.now().year;
-    }
+    _dailySelectedYear = _dailyHeatmapYears().first;
   }
 
   void _toggleSection(String key) {
@@ -336,13 +340,12 @@ class _ReadingActivityScreenState extends State<ReadingActivityScreen>
             ),
             const SizedBox(height: 16),
             // Daily Reading Heatmap
-            if (widget.dailyHeatmap.isNotEmpty)
-              _buildCollapsibleCard(
-                sectionKey: 'daily_heatmap',
-                title: l10n.daily_reading_heatmap,
-                child: _buildDailyHeatmapContent(context, l10n),
-              ),
-            if (widget.dailyHeatmap.isNotEmpty) const SizedBox(height: 16),
+            _buildCollapsibleCard(
+              sectionKey: 'daily_heatmap',
+              title: l10n.daily_reading_heatmap,
+              child: _buildDailyHeatmapContent(context, l10n),
+            ),
+            const SizedBox(height: 16),
             // Reading Goals
             _buildYearChallenges2Card(context, l10n),
             const SizedBox(height: 16),
@@ -446,13 +449,11 @@ class _ReadingActivityScreenState extends State<ReadingActivityScreen>
     BuildContext context,
     AppLocalizations l10n,
   ) {
+    final currentYear = DateTime.now().year;
+    final booksByYear = Map<int, int>.from(widget.booksReadPerYear ?? {});
+    booksByYear.putIfAbsent(currentYear, () => 0);
     final sortedYears =
-        widget.booksReadPerYear?.entries.toList()
-          ?..sort((a, b) => b.key.compareTo(a.key));
-
-    if (sortedYears == null || sortedYears.isEmpty) {
-      return _buildNoData(l10n);
-    }
+        booksByYear.entries.toList()..sort((a, b) => b.key.compareTo(a.key));
 
     final maxValue = sortedYears
         .map((e) => e.value)
@@ -542,13 +543,11 @@ class _ReadingActivityScreenState extends State<ReadingActivityScreen>
     BuildContext context,
     AppLocalizations l10n,
   ) {
+    final currentYear = DateTime.now().year;
+    final pagesByYear = Map<int, int>.from(widget.pagesReadPerYear ?? {});
+    pagesByYear.putIfAbsent(currentYear, () => 0);
     final sortedYears =
-        widget.pagesReadPerYear?.entries.toList()
-          ?..sort((a, b) => b.key.compareTo(a.key));
-
-    if (sortedYears == null || sortedYears.isEmpty) {
-      return _buildNoData(l10n);
-    }
+        pagesByYear.entries.toList()..sort((a, b) => b.key.compareTo(a.key));
 
     final maxValue = sortedYears
         .map((e) => e.value)
@@ -596,13 +595,12 @@ class _ReadingActivityScreenState extends State<ReadingActivityScreen>
     BuildContext context,
     AppLocalizations l10n,
   ) {
-    if (widget.monthlyHeatmap.isEmpty) {
-      return _buildNoData(l10n);
-    }
-
-    final sortedYears =
-        widget.monthlyHeatmap.keys.toList()..sort((a, b) => b.compareTo(a));
-    final yearData = widget.monthlyHeatmap[_monthlySelectedYear] ?? {};
+    final sortedYears = _monthlyHeatmapYears();
+    final selectedYear =
+        sortedYears.contains(_monthlySelectedYear)
+            ? _monthlySelectedYear
+            : sortedYears.first;
+    final yearData = widget.monthlyHeatmap[selectedYear] ?? {};
 
     int maxCount = 0;
     for (var count in yearData.values) {
@@ -623,7 +621,7 @@ class _ReadingActivityScreenState extends State<ReadingActivityScreen>
             ),
             _buildYearDropdown(
               sortedYears,
-              _monthlySelectedYear,
+              selectedYear,
               (year) => setState(() => _monthlySelectedYear = year),
             ),
           ],
@@ -684,8 +682,7 @@ class _ReadingActivityScreenState extends State<ReadingActivityScreen>
                     )!;
 
             return Tooltip(
-              message:
-                  '${_getMonthAbbr(month)} $_monthlySelectedYear: $count books',
+              message: '${_getMonthAbbr(month)} $selectedYear: $count books',
               child: Container(
                 decoration: BoxDecoration(
                   color: cellColor,
@@ -728,17 +725,20 @@ class _ReadingActivityScreenState extends State<ReadingActivityScreen>
     BuildContext context,
     AppLocalizations l10n,
   ) {
-    final sortedYears =
-        widget.dailyHeatmap.keys.toList()..sort((a, b) => b.compareTo(a));
-    final yearData = widget.dailyHeatmap[_dailySelectedYear] ?? {};
+    final sortedYears = _dailyHeatmapYears();
+    final selectedYear =
+        sortedYears.contains(_dailySelectedYear)
+            ? _dailySelectedYear
+            : sortedYears.first;
+    final yearData = widget.dailyHeatmap[selectedYear] ?? {};
 
     final daysRead = yearData.keys.length;
     final totalDaysInYear =
         DateTime(
-          _dailySelectedYear + 1,
+          selectedYear + 1,
           1,
           1,
-        ).difference(DateTime(_dailySelectedYear, 1, 1)).inDays;
+        ).difference(DateTime(selectedYear, 1, 1)).inDays;
     final percentage =
         totalDaysInYear > 0
             ? (daysRead / totalDaysInYear * 100).toStringAsFixed(1)
@@ -778,7 +778,7 @@ class _ReadingActivityScreenState extends State<ReadingActivityScreen>
             ),
             _buildYearDropdown(
               sortedYears,
-              _dailySelectedYear,
+              selectedYear,
               (year) => setState(() => _dailySelectedYear = year),
             ),
           ],
@@ -832,7 +832,7 @@ class _ReadingActivityScreenState extends State<ReadingActivityScreen>
                       ...List.generate(12, (monthIndex) {
                         final month = monthIndex + 1;
                         final daysInMonth = DateUtils.getDaysInMonth(
-                          _dailySelectedYear,
+                          selectedYear,
                           month,
                         );
                         if (day > daysInMonth) {
@@ -842,7 +842,7 @@ class _ReadingActivityScreenState extends State<ReadingActivityScreen>
                           );
                         }
                         final dayKey =
-                            '$_dailySelectedYear-${month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
+                            '$selectedYear-${month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
                         final didRead = yearData.containsKey(dayKey);
                         return Container(
                           width: cellSize,
